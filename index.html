@@ -2239,8 +2239,10 @@
 
         function construirVentanaMesesHistorial() {
             const hoy = new Date();
-            const anioBase = anioBaseConfig || hoy.getFullYear();
-            const mesBase = hoy.getMonth();
+            const anioHoy = hoy.getFullYear();
+            const anioBase = anioBaseConfig || anioHoy;
+            // Evita retroceder 1 año el 1 de enero antes del rollover de las 21:00 COT
+            const mesBase = anioBase < anioHoy ? 11 : hoy.getMonth();
             const nombresCortos = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
             const meses = [];
