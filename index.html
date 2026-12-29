@@ -547,7 +547,8 @@
                     <span id="lineaSedeAnio" class="box-value-compact" style="margin-bottom: 4px; font-weight: normal;">Sede/Año: -</span>
                     <span id="lineaFechaTorneo" class="box-value-compact" style="margin-bottom: 4px; font-weight: normal;">Fecha del Torneo: -</span>
                     <span id="lineaPeriodoClasificacion" class="box-value-compact" style="margin-bottom: 4px; font-weight: normal;">Periodo de Clasificación: -</span>
-                    <span id="lineaCategoriasConvocadas" class="box-value-compact" style="font-weight: normal;">Categorías Convocadas: -</span>
+                    <span id="lineaCategoriasConvocadas" class="box-value-compact" style="margin-bottom: 4px; font-weight: normal;">Categorías Convocadas: -</span>
+                    <span id="lineaCategoriaTorneoNadador" class="box-value-compact" style="font-weight: 700; color: #0d9488; display: none;"></span>
                 </div>
 
                 <div id="cargandoMinimas" class="loading-inline" style="display: none; border-radius: 8px; margin-bottom: 16px;">
@@ -762,6 +763,55 @@
                 .replace(/>/g, "&gt;")
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#39;");
+        }
+
+        function extraerAnioNacimiento(cellOrVal) {
+            if (cellOrVal === null || cellOrVal === undefined) return null;
+            let candidatos = [];
+            if (typeof cellOrVal === "object") {
+                if (cellOrVal.f !== undefined && cellOrVal.f !== null) candidatos.push(String(cellOrVal.f));
+                if (cellOrVal.v !== undefined && cellOrVal.v !== null) candidatos.push(String(cellOrVal.v));
+            } else {
+                candidatos.push(String(cellOrVal));
+            }
+            for (let txt of candidatos) {
+                let mDate = txt.match(/Date\((\d{4})\s*,/);
+                if (mDate) return parseInt(mDate[1], 10);
+                let mYear = txt.match(/\b(19|20)\d{2}\b/);
+                if (mYear) return parseInt(mYear[0], 10);
+            }
+            return null;
+        }
+
+        function formatearFechaISO(dateObj) {
+            if (!dateObj || isNaN(dateObj.getTime())) return "";
+            let yyyy = dateObj.getFullYear();
+            let mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+            let dd = String(dateObj.getDate()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Convierte cualquier celda de fecha de GViz (objeto {v, f}, Date(y,m,d) o texto)
+        // a una cadena limpia YYYY-MM-DD (o el texto original si no es parseable pero existe).
+        function formatearFechaCelda(cell) {
+            if (cell === null || cell === undefined) return "";
+            let candidatos = [];
+            if (typeof cell === "object") {
+                if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
+                    candidatos.push(String(cell.f).trim());
+                }
+                if (cell.v !== undefined && cell.v !== null && String(cell.v).trim() !== "") {
+                    candidatos.push(String(cell.v).trim());
+                }
+            } else {
+                let s = String(cell).trim();
+                if (s) candidatos.push(s);
+            }
+            for (let txt of candidatos) {
+                let d = parsearFechaFlexible(txt);
+                if (d) return formatearFechaISO(d);
+            }
+            return candidatos.length > 0 ? candidatos[0] : "";
         }
 
         // Construye un buscador de índices de columna a partir de json.table.cols.
@@ -1101,12 +1151,14 @@
 
         function parsearTablaMinimasJson(json, nombreTorneo) {
             let map = new Map();
+            let anioMayores = { DAMAS: Infinity, VARONES: Infinity };
             if (json && json.table && json.table.rows) {
                 const buscarCol = crearBuscadorColumnas(json);
                 const idxCat = buscarCol(["CATEGORIA", "CAT"], 1);
                 const idxGen = buscarCol(["GENERO", "RAMA"], 2);
                 const idxEdad = buscarCol(["EDAD"], 3);
-                const idxFechaIni = buscarCol(["FECHA INICIO", "INICIO", "VALIDEZ"], 22);
+                const idxAnioCat = buscarCol(["ANO CAT.", "ANO CAT", "ANO NACIMIENTO"], 4);
+                const idxFechaIni = buscarCol(["FECHA INICIO", "FECHA INICIAL", "INICIO", "VALIDEZ"], 22);
                 const indicesPruebas = listaPruebas17.map((p, idx) => buscarCol([p], idx + 5));
 
                 let primeraFila = true;
@@ -1116,14 +1168,23 @@
                             advertirSiEstructuraInesperada(`Mínimas: ${nombreTorneo || "torneo"}`, row, 22);
                             primeraFila = false;
                         }
-                        let categoria = row.c[idxCat] && row.c[idxCat].v !== null ? normalizarNombre(row.c[idxCat].v) : "";
-                        let genero = row.c[idxGen] && row.c[idxGen].v !== null ? normalizarNombre(row.c[idxGen].v) : "";
-                        let edadRaw = row.c[idxEdad] && row.c[idxEdad].v !== null ? String(row.c[idxEdad].v).trim().toUpperCase() : "";
-                        let edadNum = edadRaw.replace(/\D/g, "");
+                        let categoriaVisible = row.c[idxCat] && row.c[idxCat].v !== null ? String(row.c[idxCat].v).trim() : "";
+                        let categoria = normalizarNombre(categoriaVisible);
+                        let generoRaw = row.c[idxGen] && row.c[idxGen].v !== null ? normalizarNombre(row.c[idxGen].v) : "";
+                        // Saltar encabezados repetidos (ej. fila 14 entre DAMAS y VARONES)
+                        if (!generoRaw || generoRaw === "GENERO" || categoria === "CATEGORIA") return;
+
+                        let genero = generoRaw.startsWith("FEM") || generoRaw.startsWith("DAM")
+                            ? "DAMAS"
+                            : (generoRaw.startsWith("MAS") || generoRaw.startsWith("VAR") ? "VARONES" : generoRaw);
+
+                        let edadTexto = row.c[idxEdad] && row.c[idxEdad].v !== null ? String(row.c[idxEdad].v).trim() : "";
+                        let edadNum = edadTexto.toUpperCase().replace(/\D/g, "");
+                        let anioCat = extraerAnioNacimiento(row.c[idxAnioCat]);
 
                         let fechaInicio = "";
                         if (row.c.length > idxFechaIni && row.c[idxFechaIni]) {
-                            fechaInicio = String(row.c[idxFechaIni].f || row.c[idxFechaIni].v || "").trim();
+                            fechaInicio = formatearFechaCelda(row.c[idxFechaIni]);
                         }
 
                         let pruebasMap = {};
@@ -1139,16 +1200,35 @@
                             }
                         });
 
+                        let registro = {
+                            categoria,
+                            categoriaVisible: categoriaVisible || categoria,
+                            genero,
+                            edad: edadNum,
+                            edadTexto: edadTexto || edadNum,
+                            anioCat,
+                            fechaInicio,
+                            pruebas: pruebasMap
+                        };
+
+                        if (anioCat) {
+                            if (anioMayores[genero] !== undefined && anioCat < anioMayores[genero]) {
+                                anioMayores[genero] = anioCat;
+                            }
+                            map.set(`${genero}_ANIO_${anioCat}`, registro);
+                        }
+
                         let keyCatEdad = `${genero}_${categoria}_${edadNum}`;
                         let keyCatSolo = `${genero}_${categoria}`;
 
-                        map.set(keyCatEdad, { categoria, genero, edad: edadNum, fechaInicio, pruebas: pruebasMap });
+                        map.set(keyCatEdad, registro);
                         if (!map.has(keyCatSolo)) {
-                            map.set(keyCatSolo, { categoria, genero, edad: edadNum, fechaInicio, pruebas: pruebasMap });
+                            map.set(keyCatSolo, registro);
                         }
                     }
                 });
             }
+            map.anioMayores = anioMayores;
             return map;
         }
 
@@ -1433,13 +1513,14 @@
                 const idxRank = buscarCol(["POSC.", "POSC", "RANKING", "POSICION"], 0);
                 const idxPrueba = buscarCol(["PRUEBA"], 1);
                 const idxNadador = buscarCol(["NADADOR", "DEPORTISTA", "NOMBRE"], 2);
-                const idxTiempo = buscarCol(["TIEMPO"], 4);
+                const idxAnioNac = buscarCol(["ANO - MES CAT.", "ANO - MES CAT", "ANO-MES CAT", "CATEGORIA (ANO-MES)", "ANO CAT"], 3);
+                const idxTiempo = buscarCol(["TIEMPO", "MARCA"], 4);
                 const idxPWA = buscarCol(["P. WA", "PWA", "PUNTOS WORLD AQUATICS", "PUNTOS"], 5);
                 const idxFecha = buscarCol(["FECHA TORNEO", "FECHA"], 6);
                 const idxLiga = buscarCol(["LIGA"], 7);
                 const idxClub = buscarCol(["CLUB", "EQUIPO"], 8);
-                const idxCat = buscarCol(["CATEGORIA", "CAT"], 10);
-                const idxEdad = buscarCol(["EDAD"], 11);
+                const idxCat = buscarCol(["CATEGORIA", "CAT"], 11);
+                const idxEdad = buscarCol(["EDAD"], 12);
 
                 let primeraFila = true;
                 json.table.rows.forEach(row => {
@@ -1460,14 +1541,20 @@
                         let rawTiempo = (row.c[idxTiempo] && row.c[idxTiempo] !== null) ? row.c[idxTiempo] : "";
                         let tiempo = limpiarTiempo(rawTiempo);
                         let puntosWA = (row.c[idxPWA] && row.c[idxPWA].v !== null) ? parseFloat(row.c[idxPWA].v) || 0 : 0;
-                        let fechaTorneo = (row.c[idxFecha] && (row.c[idxFecha].f || row.c[idxFecha].v !== null)) ? String(row.c[idxFecha].f || row.c[idxFecha].v) : "";
+                        let fechaTorneo = (row.c.length > idxFecha && row.c[idxFecha]) ? formatearFechaCelda(row.c[idxFecha]) : "";
                         let liga = (row.c.length > idxLiga && row.c[idxLiga] && row.c[idxLiga].v !== null) ? String(row.c[idxLiga].v).trim() : "";
                         let club = (row.c.length > idxClub && row.c[idxClub] && row.c[idxClub].v !== null) ? String(row.c[idxClub].v).trim() : "";
                         let categoria = (row.c.length > idxCat && row.c[idxCat] && row.c[idxCat].v !== null) ? String(row.c[idxCat].v).trim() : "";
                         let edad = (row.c.length > idxEdad && row.c[idxEdad] && row.c[idxEdad].v !== null) ? String(row.c[idxEdad].v).trim() : "";
+                        let celdaAnioNac = (row.c.length > idxAnioNac) ? row.c[idxAnioNac] : null;
+                        let anioMesCat = (celdaAnioNac && (celdaAnioNac.f || celdaAnioNac.v !== null)) ? String(celdaAnioNac.f || celdaAnioNac.v).trim() : "";
+                        let anioNacimiento = extraerAnioNacimiento(celdaAnioNac);
 
                         if (!mapaTemp.has(nombreKey)) {
-                            mapaTemp.set(nombreKey, { key: nombreKey, nombre: nombreVisible, categoria, edad, liga, club, pruebas: [] });
+                            mapaTemp.set(nombreKey, { key: nombreKey, nombre: nombreVisible, categoria, edad, anioMesCat, anioNacimiento, liga, club, pruebas: [] });
+                        } else if (!mapaTemp.get(nombreKey).anioNacimiento && anioNacimiento) {
+                            mapaTemp.get(nombreKey).anioNacimiento = anioNacimiento;
+                            mapaTemp.get(nombreKey).anioMesCat = anioMesCat;
                         }
                         mapaTemp.get(nombreKey).pruebas.push({ prueba: pruebaFormateada, tiempo, ranking, puntosWA, fechaTorneo });
                     }
@@ -1732,21 +1819,50 @@
             const generoMMIC = generoActual === "femenino" ? "DAMAS" : "VARONES";
             let catNadador = normalizarNombre(datosNadador.categoria || "");
             let edadNumNadador = String(datosNadador.edad || "").trim().replace(/\D/g, "");
+            let nombreKeyNadador = normalizarNombre(datosNadador.nombre);
+            let datosPrevNadador = nadadoresPrevMap.get(nombreKeyNadador) || null;
+            let anioNacNadador = datosNadador.anioNacimiento || (datosPrevNadador ? datosPrevNadador.anioNacimiento : null);
 
             let fechaInicioMMIC = torneoInfo ? torneoInfo.fechaInicio : "";
             let fechaCierreMMIC = torneoInfo ? torneoInfo.fechaCierre : "";
             let tsFechaInicioMMIC = parsearFechaToTimestamp(fechaInicioMMIC);
             let tsFechaCierreMMIC = parsearFechaToTimestamp(fechaCierreMMIC);
 
+            // 1. Cruce prioritario por Año Cat. (evita desfases entre temporadas al congelar Categorias!E1)
+            //    Los nacidos en el año de Mayores o antes se agrupan al piso de Mayores (21 Y MÁS).
             let mmicRecord = null;
+            let cruzadoPorAnio = false;
             if (mmicMap) {
-                let keyExact = `${generoMMIC}_${catNadador}_${edadNumNadador}`;
-                let keyCat = `${generoMMIC}_${catNadador}`;
-                if (mmicMap.has(keyExact)) mmicRecord = mmicMap.get(keyExact);
-                else if (mmicMap.has(keyCat)) mmicRecord = mmicMap.get(keyCat);
+                if (anioNacNadador && mmicMap.anioMayores && isFinite(mmicMap.anioMayores[generoMMIC])) {
+                    let pisoMayores = mmicMap.anioMayores[generoMMIC];
+                    let anioClave = anioNacNadador <= pisoMayores ? pisoMayores : anioNacNadador;
+                    let keyAnio = `${generoMMIC}_ANIO_${anioClave}`;
+                    if (mmicMap.has(keyAnio)) {
+                        mmicRecord = mmicMap.get(keyAnio);
+                        cruzadoPorAnio = true;
+                    }
+                }
+                // 2. Respaldo por Categoría + Edad si faltara Año Cat. en la hoja o en el nadador
+                if (!mmicRecord) {
+                    let keyExact = `${generoMMIC}_${catNadador}_${edadNumNadador}`;
+                    let keyCat = `${generoMMIC}_${catNadador}`;
+                    if (mmicMap.has(keyExact)) mmicRecord = mmicMap.get(keyExact);
+                    else if (mmicMap.has(keyCat)) mmicRecord = mmicMap.get(keyCat);
+                }
             }
 
-            if (!mmicRecord || !mmicRecord.pruebas) {
+            const lineaCatTorneoEl = document.getElementById("lineaCategoriaTorneoNadador");
+            if (lineaCatTorneoEl) {
+                if (mmicRecord) {
+                    let sufijoAnio = cruzadoPorAnio && anioNacNadador ? ` · Nacido en ${anioNacNadador}` : "";
+                    lineaCatTorneoEl.textContent = `Categoría evaluada en este torneo: ${mmicRecord.categoriaVisible} (${mmicRecord.edadTexto})${sufijoAnio}`;
+                    lineaCatTorneoEl.style.display = "block";
+                } else {
+                    lineaCatTorneoEl.style.display = "none";
+                }
+            }
+
+            if (!mmicRecord || !mmicRecord.pruebas || Object.keys(mmicRecord.pruebas).length === 0) {
                 advertenciaEl.style.display = "block";
                 contenedorTabla.style.display = "none";
                 return;
@@ -1755,7 +1871,23 @@
             advertenciaEl.style.display = "none";
             contenedorTabla.style.display = "block";
 
-            let nombreKeyNadador = normalizarNombre(datosNadador.nombre);
+            // Unir marcas de temporada actual (id) y temporada anterior (prevId)
+            let pruebasRankingExactas = [
+                ...(datosNadador.pruebas || []),
+                ...(datosPrevNadador && datosPrevNadador.pruebas ? datosPrevNadador.pruebas : [])
+            ];
+
+            // Comparador inteligente: prefiere menor tiempo; en empate (<= 0.005s),
+            // prefiere siempre el registro que sí tenga fecha y sea exacta (no aproximada).
+            function esMejorCandidato(nuevo, actual) {
+                if (!actual) return true;
+                const diff = nuevo.segundos - actual.segundos;
+                if (diff < -0.005) return true;
+                if (diff > 0.005) return false;
+                const score = (c) => (c.fecha && c.fecha !== "-" ? (c.aproximado ? 1 : 2) : 0);
+                return score(nuevo) > score(actual);
+            }
+
             let filasAnalisis = [];
 
             listaPruebas17.forEach(prueba => {
@@ -1764,33 +1896,10 @@
 
                 let mmicSec = mmicPruebaObj.segundos;
                 let bestTimePeriodo = null;
-                let bestTimeAntes = null;
+                let bestTimeFuera = null;
+                let bestTimeSinFecha = null;
 
-                if (datosNadador.pruebas) {
-                    datosNadador.pruebas.forEach(p => {
-                        if (p.prueba !== prueba) return;
-                        let tsFechaMarca = parsearFechaToTimestamp(p.fechaTorneo);
-                        let sTime = tiempoASegundos(p.tiempo);
-                        if (sTime === null || sTime <= 0) return;
-
-                        let dentroPeriodo = tsFechaInicioMMIC === 0 ||
-                            (tsFechaMarca >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsFechaMarca <= tsFechaCierreMMIC));
-                        let antesPeriodo = tsFechaInicioMMIC > 0 && tsFechaMarca < tsFechaInicioMMIC;
-
-                        if (dentroPeriodo) {
-                            let curBest = bestTimePeriodo ? bestTimePeriodo.segundos : 999999;
-                            if (sTime < curBest) {
-                                bestTimePeriodo = { tiempo: p.tiempo, fecha: p.fechaTorneo, segundos: sTime, aproximado: false };
-                            }
-                        } else if (antesPeriodo) {
-                            let curBest = bestTimeAntes ? bestTimeAntes.segundos : 999999;
-                            if (sTime < curBest) {
-                                bestTimeAntes = { tiempo: p.tiempo, fecha: p.fechaTorneo, segundos: sTime, aproximado: false };
-                            }
-                        }
-                    });
-                }
-
+                // A) Recorrer primero hojas mensuales (tienen fecha exacta de SORT o al menos mes/año)
                 mesesHistorialWindow.forEach(mObj => {
                     let key = `${mObj.mesIndex}_${mObj.tipo}_${generoActual}`;
                     let mapaMes = cacheHojasHistorial[key];
@@ -1815,20 +1924,50 @@
                         fechaMostrada = mObj.label;
                     }
 
+                    let candidato = {
+                        tiempo: entradaMes.tiempo,
+                        fecha: fechaMostrada,
+                        segundos: sTime,
+                        aproximado: !usaFechaExacta
+                    };
+
                     let dentroPeriodo = tsFechaInicioMMIC === 0 ||
                         (tsFinRango >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsInicioRango <= tsFechaCierreMMIC));
-                    let antesPeriodo = tsFechaInicioMMIC > 0 && tsFinRango < tsFechaInicioMMIC;
 
                     if (dentroPeriodo) {
-                        let curBest = bestTimePeriodo ? bestTimePeriodo.segundos : 999999;
-                        if (sTime < curBest) {
-                            bestTimePeriodo = { tiempo: entradaMes.tiempo, fecha: fechaMostrada, segundos: sTime, aproximado: !usaFechaExacta };
-                        }
-                    } else if (antesPeriodo) {
-                        let curBest = bestTimeAntes ? bestTimeAntes.segundos : 999999;
-                        if (sTime < curBest) {
-                            bestTimeAntes = { tiempo: entradaMes.tiempo, fecha: fechaMostrada, segundos: sTime, aproximado: !usaFechaExacta };
-                        }
+                        if (esMejorCandidato(candidato, bestTimePeriodo)) bestTimePeriodo = candidato;
+                    } else {
+                        if (esMejorCandidato(candidato, bestTimeFuera)) bestTimeFuera = candidato;
+                    }
+                });
+
+                // B) Recorrer hojas de ranking anual (actual + anterior)
+                pruebasRankingExactas.forEach(p => {
+                    if (p.prueba !== prueba) return;
+                    let sTime = tiempoASegundos(p.tiempo);
+                    if (sTime === null || sTime <= 0) return;
+
+                    let tsFechaMarca = p.fechaTorneo ? parsearFechaToTimestamp(p.fechaTorneo) : 0;
+                    let candidato = {
+                        tiempo: p.tiempo,
+                        fecha: tsFechaMarca > 0 ? p.fechaTorneo : "",
+                        segundos: sTime,
+                        aproximado: false
+                    };
+
+                    if (tsFechaMarca === 0) {
+                        // Sin fecha en Filteru: no pisar una marca mensual con fecha ni clasificarla erróneamente
+                        if (esMejorCandidato(candidato, bestTimeSinFecha)) bestTimeSinFecha = candidato;
+                        return;
+                    }
+
+                    let dentroPeriodo = tsFechaInicioMMIC === 0 ||
+                        (tsFechaMarca >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsFechaMarca <= tsFechaCierreMMIC));
+
+                    if (dentroPeriodo) {
+                        if (esMejorCandidato(candidato, bestTimePeriodo)) bestTimePeriodo = candidato;
+                    } else {
+                        if (esMejorCandidato(candidato, bestTimeFuera)) bestTimeFuera = candidato;
                     }
                 });
 
@@ -1840,16 +1979,28 @@
 
                 if (bestTimePeriodo) {
                     swimmerTimeStr = bestTimePeriodo.tiempo;
-                    swimmerFecha = bestTimePeriodo.aproximado ? `~${bestTimePeriodo.fecha}` : bestTimePeriodo.fecha;
+                    swimmerFecha = bestTimePeriodo.fecha
+                        ? (bestTimePeriodo.aproximado ? `~${bestTimePeriodo.fecha}` : bestTimePeriodo.fecha)
+                        : "-";
                     swimmerSec = bestTimePeriodo.segundos;
                     porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
                     estadoCumple = (swimmerSec <= mmicSec) ? "cumple_periodo" : "no_cumple_periodo";
-                } else if (bestTimeAntes) {
-                    swimmerTimeStr = bestTimeAntes.tiempo;
-                    swimmerFecha = bestTimeAntes.aproximado ? `~${bestTimeAntes.fecha}` : bestTimeAntes.fecha;
-                    swimmerSec = bestTimeAntes.segundos;
+                } else if (bestTimeFuera) {
+                    swimmerTimeStr = bestTimeFuera.tiempo;
+                    swimmerFecha = bestTimeFuera.fecha
+                        ? (bestTimeFuera.aproximado ? `~${bestTimeFuera.fecha}` : bestTimeFuera.fecha)
+                        : "-";
+                    swimmerSec = bestTimeFuera.segundos;
                     porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
                     estadoCumple = (swimmerSec <= mmicSec) ? "cumple_antes" : "no_cumple_antes";
+                } else if (bestTimeSinFecha) {
+                    swimmerTimeStr = bestTimeSinFecha.tiempo;
+                    swimmerFecha = "-";
+                    swimmerSec = bestTimeSinFecha.segundos;
+                    porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
+                    estadoCumple = (tsFechaInicioMMIC === 0 && swimmerSec <= mmicSec)
+                        ? "cumple_periodo"
+                        : (swimmerSec <= mmicSec ? "cumple_antes" : "no_cumple_antes");
                 } else {
                     estadoCumple = "sin_tiempo";
                 }
@@ -1920,7 +2071,8 @@
                 return Promise.resolve(cacheHojasHistorial[key]);
             }
 
-            let url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=SORT&range=A2:N`;
+            // Leer A1:I (incluye encabezados y evita columnas auxiliares K:N)
+            let url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=SORT&range=A1:I`;
             let promesa = cargarJSONP(url).then((json) => {
                 delete promesasHojasHistorialEnCurso[key];
                 if (!json) {
@@ -1940,53 +2092,81 @@
             let mapaPorNadador = new Map();
             if (!json || !json.table || !json.table.rows) return mapaPorNadador;
 
+            const buscarCol = crearBuscadorColumnas(json);
+            const idxPrueba = buscarCol(["PRUEBA"], 1);
+            const idxNadador = buscarCol(["NADADOR", "DEPORTISTA", "NOMBRE"], 2);
+            const idxTiempo = buscarCol(["TIEMPO", "MARCA"], 4);
+            const idxFecha = buscarCol(["FECHA TORNEO", "FECHA"], 6);
+
             let mapaGenero = window[`nadadores_${genero}`] || nadadoresMap;
-            let nombresConocidos = new Set(Array.from(mapaGenero.keys()));
+            let mapaPrevGenero = window[`nadadoresPrev_${genero}`] || nadadoresPrevMap;
+            let nombresConocidos = new Set([
+                ...Array.from(mapaGenero.keys()),
+                ...Array.from(mapaPrevGenero.keys())
+            ]);
 
             json.table.rows.forEach(row => {
                 if (!row.c) return;
-                let nombreDetectado = "";
-                let pruebaDetectada = "";
-                let tiempoDetectado = null;
 
-                row.c.forEach(cell => {
-                    if (!cell || cell.v === null || cell.v === undefined) return;
-                    let valStr = String(cell.v).trim();
-                    let valNorm = normalizarNombre(valStr);
-                    let fmtStr = cell.f ? String(cell.f).trim() : valStr;
+                // Lectura directa por columnas de SORT (más rápida y sin colisiones con columnas auxiliares)
+                let cellNombre = row.c[idxNadador];
+                let cellPrueba = row.c[idxPrueba];
+                let cellTiempo = row.c[idxTiempo];
+                let cellFecha = row.c[idxFecha];
 
-                    if (nombresConocidos.has(valNorm)) nombreDetectado = valNorm;
+                let nombreDetectado = (cellNombre && cellNombre.v !== null && cellNombre.v !== undefined)
+                    ? normalizarNombre(cellNombre.v) : "";
+                if (!nombreDetectado || nombreDetectado === "NADADOR" || nombreDetectado === "NOMBRE") return;
 
-                    let fmtP = formatearNombrePrueba(valStr);
-                    if (listaPruebas17.includes(fmtP)) pruebaDetectada = fmtP;
+                let pruebaDetectada = (cellPrueba && cellPrueba.v !== null && cellPrueba.v !== undefined)
+                    ? formatearNombrePrueba(String(cellPrueba.v).trim()) : "";
+                let tiempoLimpio = limpiarTiempo(cellTiempo);
 
-                    let tieneLetras = /[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(fmtStr);
-                    if ((fmtStr.includes(":") || fmtStr.includes(".")) && !tieneLetras) {
-                        if (!nombresConocidos.has(valNorm) && !listaPruebas17.includes(fmtP)) {
-                            tiempoDetectado = cell;
-                        }
-                    }
-                });
+                // Respaldo heurístico solo si alguna hoja histórica antigua tuviera las columnas movidas
+                if (!listaPruebas17.includes(pruebaDetectada) || !tiempoLimpio) {
+                    let nombreAlt = "", pruebaAlt = "", tiempoAlt = null;
+                    for (let cIdx = 0; cIdx < Math.min(row.c.length, 9); cIdx++) {
+                        let cell = row.c[cIdx];
+                        if (!cell || cell.v === null || cell.v === undefined) continue;
+                        let valStr = String(cell.v).trim();
+                        let valNorm = normalizarNombre(valStr);
+                        let fmtStr = cell.f ? String(cell.f).trim() : valStr;
 
-                if (nombreDetectado && pruebaDetectada && tiempoDetectado !== null) {
-                    let tiempoLimpio = limpiarTiempo(tiempoDetectado);
-                    if (tiempoLimpio) {
-                        let celdaFecha = row.c[6];
-                        let fechaDetectada = (celdaFecha && (celdaFecha.f || celdaFecha.v !== null)) ? String(celdaFecha.f || celdaFecha.v).trim() : "";
+                        if (nombresConocidos.has(valNorm)) nombreAlt = valNorm;
+                        let fmtP = formatearNombrePrueba(valStr);
+                        if (listaPruebas17.includes(fmtP)) pruebaAlt = fmtP;
 
-                        if (!mapaPorNadador.has(nombreDetectado)) mapaPorNadador.set(nombreDetectado, {});
-                        let registroNadador = mapaPorNadador.get(nombreDetectado);
-                        let existente = registroNadador[pruebaDetectada];
-
-                        if (!existente) {
-                            registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada };
-                        } else {
-                            let sNuevo = tiempoASegundos(tiempoLimpio);
-                            let sExistente = tiempoASegundos(existente.tiempo);
-                            if (sNuevo !== null && (sExistente === null || sNuevo < sExistente)) {
-                                registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada };
+                        if (cIdx !== idxFecha) {
+                            let tieneLetras = /[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(fmtStr);
+                            if ((fmtStr.includes(":") || fmtStr.includes(".")) && !tieneLetras && !/^\d{4}-\d{2}-\d{2}$/.test(fmtStr)) {
+                                if (!nombresConocidos.has(valNorm) && !listaPruebas17.includes(fmtP)) {
+                                    tiempoAlt = cell;
+                                }
                             }
                         }
+                    }
+                    if (!listaPruebas17.includes(pruebaDetectada) && pruebaAlt) pruebaDetectada = pruebaAlt;
+                    if (!tiempoLimpio && tiempoAlt) tiempoLimpio = limpiarTiempo(tiempoAlt);
+                    if (!nombresConocidos.has(nombreDetectado) && nombreAlt) nombreDetectado = nombreAlt;
+                }
+
+                if (!nombreDetectado || !listaPruebas17.includes(pruebaDetectada) || !tiempoLimpio) return;
+
+                let fechaDetectada = formatearFechaCelda(cellFecha);
+
+                if (!mapaPorNadador.has(nombreDetectado)) mapaPorNadador.set(nombreDetectado, {});
+                let registroNadador = mapaPorNadador.get(nombreDetectado);
+                let existente = registroNadador[pruebaDetectada];
+
+                if (!existente) {
+                    registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada };
+                } else {
+                    let sNuevo = tiempoASegundos(tiempoLimpio);
+                    let sExistente = tiempoASegundos(existente.tiempo);
+                    let esMasRapido = sNuevo !== null && (sExistente === null || sNuevo < sExistente - 0.005);
+                    let empateConMejorFecha = sNuevo !== null && sExistente !== null && Math.abs(sNuevo - sExistente) <= 0.005 && !existente.fecha && !!fechaDetectada;
+                    if (esMasRapido || empateConMejorFecha) {
+                        registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada || existente.fecha };
                     }
                 }
             });
