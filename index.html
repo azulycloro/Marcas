@@ -728,8 +728,8 @@
 
         // Almacén interno de datos y promesas deduplicadas (sin fugas en window)
         const datosPorGenero = {
-            femenino: { actual: null, lista: [], prev: null },
-            masculino: { actual: null, lista: [], prev: null }
+            femenino: { actual: null, maestra: null, unificado: null, lista: [], prev: null },
+            masculino: { actual: null, maestra: null, unificado: null, lista: [], prev: null }
         };
         const cachePorcentajesProyeccion = {};
         const cacheRankingsAnuales = {};
@@ -1318,16 +1318,116 @@
         // =====================================================================================
         // CARGA DE DATOS PRINCIPALES (Filteru)
         // =====================================================================================
+        function cargarListaMaestra(genero) {
+            const nombreHoja = genero === "femenino" ? "Lista_Maestra_NadF" : "Lista_Maestra_NadM";
+            const url = construirUrlGViz(CONFIG_SHEET_ID, nombreHoja, "A1:E");
+            return cargarGViz(url).then((json) => {
+                const mapaMaestra = new Map();
+                if (json && json.table && json.table.rows) {
+                    const buscarCol = crearBuscadorColumnas(json);
+                    const idxNombre = buscarCol(["NOMBRE", "NADADOR"], 0);
+                    const idxAnioNac = buscarCol(["ANIO_NAC", "ANO_NAC", "ANO CAT"], 1);
+                    const idxLiga = buscarCol(["LIGA"], 2);
+                    const idxClub = buscarCol(["CLUB"], 3);
+                    const idxUltAnio = buscarCol(["ULTIMO_ANIO", "ULTIMO_ANO"], 4);
+
+                    json.table.rows.forEach(row => {
+                        if (!row.c || !row.c[idxNombre] || row.c[idxNombre].v === null) return;
+                        const nombreVisible = String(row.c[idxNombre].v).replace(/\s+/g, " ").trim();
+                        const key = normalizarNombre(nombreVisible);
+                        if (!key || key === "NOMBRE" || key === "NADADOR") return;
+
+                        const anioNacimiento = (row.c.length > idxAnioNac) ? extraerAnioNacimiento(row.c[idxAnioNac]) : null;
+                        const liga = (row.c.length > idxLiga && row.c[idxLiga] && row.c[idxLiga].v !== null) ? String(row.c[idxLiga].v).trim() : "";
+                        const club = (row.c.length > idxClub && row.c[idxClub] && row.c[idxClub].v !== null) ? String(row.c[idxClub].v).trim() : "";
+                        const ultimoAnio = (row.c.length > idxUltAnio && row.c[idxUltAnio] && row.c[idxUltAnio].v !== null) ? parseInt(row.c[idxUltAnio].v, 10) || 0 : 0;
+
+                        mapaMaestra.set(key, {
+                            key, nombre: nombreVisible, anioNacimiento, liga, club, ultimoAnio
+                        });
+                    });
+                }
+                datosPorGenero[genero].maestra = mapaMaestra;
+                reconstruirIndiceNadadores(genero);
+            });
+        }
+
+        function reconstruirIndiceNadadores(genero) {
+            const bucket = datosPorGenero[genero];
+            if (!bucket.actual && !bucket.maestra) return;
+
+            const unificado = new Map();
+            const anioRef = anioBaseConfig || new Date().getFullYear();
+
+            // 1. Base histórica desde Lista_Maestra_NadF / Lista_Maestra_NadM
+            if (bucket.maestra) {
+                bucket.maestra.forEach((m, key) => {
+                    const prevRec = bucket.prev ? bucket.prev.get(key) : null;
+                    const anioNac = m.anioNacimiento || (prevRec ? prevRec.anioNacimiento : null);
+                    const edadEstimada = anioNac ? String(anioRef - anioNac) : "";
+                    unificado.set(key, {
+                        key,
+                        nombre: m.nombre,
+                        categoria: prevRec ? prevRec.categoria : "",
+                        edad: edadEstimada,
+                        anioMesCat: anioNac ? String(anioNac) : "",
+                        anioNacimiento: anioNac,
+                        liga: m.liga || (prevRec ? prevRec.liga : ""),
+                        club: m.club || (prevRec ? prevRec.club : ""),
+                        ultimoAnio: m.ultimoAnio || 0,
+                        pruebas: []
+                    });
+                });
+            }
+
+            // 2. Superponer datos del año en curso (prevalecen sobre la Lista Maestra e incorporan debutantes)
+            if (bucket.actual) {
+                bucket.actual.forEach((act, key) => {
+                    const base = unificado.get(key);
+                    unificado.set(key, {
+                        key,
+                        nombre: act.nombre,
+                        categoria: act.categoria || (base ? base.categoria : ""),
+                        edad: act.edad || (base ? base.edad : ""),
+                        anioMesCat: act.anioMesCat || (base ? base.anioMesCat : ""),
+                        anioNacimiento: act.anioNacimiento || (base ? base.anioNacimiento : null),
+                        liga: act.liga || (base ? base.liga : ""),
+                        club: act.club || (base ? base.club : ""),
+                        ultimoAnio: anioRef,
+                        pruebas: act.pruebas || []
+                    });
+                });
+            }
+
+            const listaOrdenada = Array.from(unificado.values())
+                .sort((a, b) => a.key.localeCompare(b.key, "es"));
+
+            bucket.unificado = unificado;
+            bucket.lista = listaOrdenada;
+
+            if (genero === generoActual) {
+                nadadoresMap = unificado;
+                nadadoresLista = listaOrdenada;
+                if (listaOrdenada.length > 0 || bucket.actual !== null) {
+                    activarInterfaz();
+                }
+            }
+        }
+
         function cargarDatos(genero) {
             const conf = configs[genero];
             const urlActual = construirUrlGViz(conf.id, conf.sheet, "A1:N");
             const urlPrev = construirUrlGViz(conf.prevId, conf.sheet, "A1:N");
 
+            const pMaestra = cargarListaMaestra(genero);
+
             const pActual = cargarGViz(urlActual).then((json) => {
                 if (json) {
                     procesarDatosGenericos(json, genero, false);
                 } else {
-                    if (genero === generoActual) {
+                    datosPorGenero[genero].actual = new Map();
+                    reconstruirIndiceNadadores(genero);
+                    if (genero === generoActual && nadadoresLista.length === 0) {
                         input.placeholder = "Error al cargar datos. Intenta recargar la página.";
                     }
                     mostrarAvisoCargaFallida(`No se pudieron cargar los datos de nadadores (${genero}). Verifica tu conexión e intenta recargar la página.`);
@@ -1340,7 +1440,7 @@
                 }
             });
 
-            return Promise.all([pActual, pPrev]);
+            return Promise.all([pMaestra, pActual, pPrev]);
         }
 
         function formatearNombrePrueba(textoPrueba) {
@@ -1617,15 +1717,10 @@
             if (esPrevio) {
                 datosPorGenero[genero].prev = mapaTemp;
                 if (genero === generoActual) nadadoresPrevMap = mapaTemp;
+                reconstruirIndiceNadadores(genero);
             } else {
-                const listaOrdenada = Array.from(mapaTemp.values());
                 datosPorGenero[genero].actual = mapaTemp;
-                datosPorGenero[genero].lista = listaOrdenada;
-                if (genero === generoActual) {
-                    nadadoresMap = mapaTemp;
-                    nadadoresLista = listaOrdenada;
-                    activarInterfaz();
-                }
+                reconstruirIndiceNadadores(genero);
             }
         }
 
@@ -1654,8 +1749,8 @@
             listaSugerencias.style.display = "none";
             inputWrapper.classList.remove("open");
 
-            if (datosPorGenero[nuevoGenero].actual) {
-                nadadoresMap = datosPorGenero[nuevoGenero].actual;
+            if (datosPorGenero[nuevoGenero].unificado) {
+                nadadoresMap = datosPorGenero[nuevoGenero].unificado;
                 nadadoresLista = datosPorGenero[nuevoGenero].lista;
                 nadadoresPrevMap = datosPorGenero[nuevoGenero].prev || new Map();
                 activarInterfaz();
@@ -2798,10 +2893,15 @@
             procesarPanelMMIC(datosNadador);
 
             const panelVers = document.getElementById("panelVersatilidad");
-            panelVers.style.display = "block";
-            versatilidadDirty = true;
-            if (panelVers.classList.contains("open")) {
-                renderizarVersatilidadSiAplica();
+            if (datosNadador.pruebas && datosNadador.pruebas.length > 0) {
+                panelVers.style.display = "block";
+                versatilidadDirty = true;
+                if (panelVers.classList.contains("open")) {
+                    renderizarVersatilidadSiAplica();
+                }
+            } else {
+                panelVers.style.display = "none";
+                versatilidadDirty = false;
             }
 
             cargarHistorial12MesesNadador(datosNadador.nombre);
