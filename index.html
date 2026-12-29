@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Panel de Rendimiento Individual</title>
-    <!-- Librería Chart.js para los Gráficos -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <link rel="preconnect" href="https://docs.google.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <!-- Chart.js fijado a versión estable para evitar cambios inesperados y mejorar caché -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
     <style>
         /* Encabezado del autor */
         .header-autor {
@@ -471,13 +474,13 @@
 
     <!-- Encabezado -->
     <div class="header-autor">Elaborado por: Juan Albarracin. <span id="anioFooter">2026</span></div>
-    <div id="avisoError" style="display:none; position:fixed; top:24px; left:0; right:0; background:#dc2626; color:#fff; text-align:center; padding:12px 16px; font-family: Arial, sans-serif; font-size:14px; font-weight:700; z-index:2000; box-shadow:0 2px 8px rgba(0,0,0,0.2);"></div>
+    <div id="avisoError" role="alert" style="display:none; position:fixed; top:24px; left:0; right:0; background:#dc2626; color:#fff; text-align:center; padding:12px 16px; font-family: Arial, sans-serif; font-size:14px; font-weight:700; z-index:2000; box-shadow:0 2px 8px rgba(0,0,0,0.2);"></div>
 
     <div class="main-container">
         <!-- SELECTOR DE GÉNERO -->
         <div class="gender-selector">
-            <button id="btnFemenino" class="gender-btn active" onclick="cambiarGenero('femenino')">Femenino</button>
-            <button id="btnMasculino" class="gender-btn" onclick="cambiarGenero('masculino')">Masculino</button>
+            <button id="btnFemenino" type="button" class="gender-btn active">Femenino</button>
+            <button id="btnMasculino" type="button" class="gender-btn">Masculino</button>
         </div>
 
         <!-- BUSCAR NADADOR -->
@@ -509,7 +512,7 @@
 
         <!-- LISTADO DE PRUEBAS DEL NADADOR (RANKING COLAPSIBLE) -->
         <div id="panelPruebas" class="pruebas-card">
-            <div class="collapsible-header" onclick="togglePanel('panelPruebas','toggleIcon')">
+            <div id="headerPruebas" class="collapsible-header">
                 <span>MEJORES PRUEBAS POR RANKING</span>
                 <span class="toggle-icon" id="toggleIcon">+</span>
             </div>
@@ -531,14 +534,14 @@
 
         <!-- PANEL ANÁLISIS DE MARCAS MÍNIMAS -->
         <div id="panelMMIC" class="pruebas-card">
-            <div class="collapsible-header" style="background-color: #0d9488;" onclick="togglePanel('panelMMIC','toggleIconMMIC')">
+            <div id="headerMMIC" class="collapsible-header" style="background-color: #0d9488;">
                 <span>ANÁLISIS DE MARCAS MÍNIMAS</span>
                 <span class="toggle-icon" id="toggleIconMMIC">+</span>
             </div>
             <div class="collapsible-content" style="padding: 20px;">
                 <div style="margin-bottom: 16px;">
                     <label for="selectTorneoMinimas" class="box-label" style="margin-bottom: 6px;">Seleccionar Torneo:</label>
-                    <select id="selectTorneoMinimas" class="progression-select" style="width: 100%;" onchange="onCambioTorneoMinimas()">
+                    <select id="selectTorneoMinimas" class="progression-select" style="width: 100%;">
                         <option value="">Cargando torneos...</option>
                     </select>
                 </div>
@@ -573,16 +576,13 @@
                         </thead>
                         <tbody id="tablaMMICBody"></tbody>
                     </table>
-                    <div id="notaFechaAproximada" style="display: none; margin-top: 8px; font-size: 12px; color: #555;">
-                        ~ Fecha aproximada: esta marca no está en la hoja de ranking ni tiene fecha exacta registrada en el historial mensual, así que se ubicó solo por el mes en que se nadó.
-                    </div>
                 </div>
             </div>
         </div>
 
         <!-- PERFIL DE VERSATILIDAD (GRÁFICO DE RADAR COLAPSIBLE) -->
         <div id="panelVersatilidad" class="versatility-card">
-            <div class="collapsible-header" style="background-color: #051933;" onclick="togglePanel('panelVersatilidad','toggleIconVersatilidad', () => myChart)">
+            <div id="headerVersatilidad" class="collapsible-header" style="background-color: #051933;">
                 <span>PERFIL DE VERSATILIDAD</span>
                 <span class="toggle-icon" id="toggleIconVersatilidad">+</span>
             </div>
@@ -595,7 +595,7 @@
 
         <!-- HISTORIAL ÚLTIMOS 12 MESES -->
         <div id="panelHistorial" class="historial-card">
-            <div class="collapsible-header" style="background-color: #df9932;" onclick="togglePanel('panelHistorial','toggleIconHistorial')">
+            <div id="headerHistorial" class="collapsible-header" style="background-color: #df9932;">
                 <span>HISTORIAL ÚLTIMOS 12 MESES</span>
                 <span class="toggle-icon" id="toggleIconHistorial">+</span>
             </div>
@@ -609,14 +609,14 @@
 
         <!-- PANEL DE PROGRESIÓN DE TIEMPOS -->
         <div id="panelProgresion" class="progression-card">
-            <div class="collapsible-header" style="background-color: #051933;" onclick="togglePanel('panelProgresion','toggleIconProgresion', () => progressionChartInstance)">
+            <div id="headerProgresion" class="collapsible-header" style="background-color: #051933;">
                 <span>GRÁFICO DE PROGRESIÓN DE TIEMPOS</span>
                 <span class="toggle-icon" id="toggleIconProgresion">+</span>
             </div>
             <div class="progression-content">
                 <div class="progression-controls">
                     <label for="selectPruebaProgresion">Prueba:</label>
-                    <select id="selectPruebaProgresion" class="progression-select" onchange="actualizarGraficoProgresion()"></select>
+                    <select id="selectPruebaProgresion" class="progression-select"></select>
                 </div>
                 <div class="progression-chart-wrapper">
                     <canvas id="progressionChart"></canvas>
@@ -626,14 +626,14 @@
 
         <!-- PANEL DE ANÁLISIS Y PROYECCIÓN A LARGO PLAZO -->
         <div id="panelProyeccionLP" class="progression-card">
-            <div class="collapsible-header" style="background-color: #1e3a8a;" onclick="togglePanel('panelProyeccionLP','toggleIconProyeccionLP', () => projectionChartInstance)">
+            <div id="headerProyeccionLP" class="collapsible-header" style="background-color: #1e3a8a;">
                 <span>ANÁLISIS Y PROYECCIÓN A LARGO PLAZO</span>
                 <span class="toggle-icon" id="toggleIconProyeccionLP">+</span>
             </div>
             <div class="progression-content">
                 <div class="progression-controls">
                     <label for="selectPruebaLP">Prueba:</label>
-                    <select id="selectPruebaLP" class="progression-select" onchange="actualizarPanelProyeccionLP()"></select>
+                    <select id="selectPruebaLP" class="progression-select"></select>
                     <div style="flex: 1; min-width: 200px;">
                         <input type="text" id="infoTiempoPwaLP" readonly style="padding: 10px; width: 100%; border: 1px solid #dcdcdc; border-radius: 8px; font-weight: bold; background: #f8fafc; color: #0b2246;" placeholder="Tiempo y Puntos WA...">
                     </div>
@@ -659,10 +659,15 @@
     </div>
 
     <script>
+    (() => {
+        "use strict";
+
         // =====================================================================================
-        // CONFIGURACIÓN DINÁMICA + RESPALDOS
+        // CONFIGURACIÓN DINÁMICA + RESPALDOS (encapsulado sin contaminar window)
         // =====================================================================================
         const CONFIG_SHEET_ID = "18Om_H0myfJqhghEeTVVuGz-Noh06dKjJVIV9He3_8vQ";
+        const GVIZ_BASE_ORIGIN = "https://docs.google.com/spreadsheets/d/";
+        const SHEET_ID_REGEX = /^[a-zA-Z0-9_-]{20,80}$/;
 
         const configsDefault = {
             femenino: {
@@ -677,7 +682,14 @@
             }
         };
 
-        const listaPruebas17 = ["50L", "100L", "200L", "400L", "800L", "1500L", "50E", "100E", "200E", "50P", "100P", "200P", "50M", "100M", "200M", "200CI", "400CI"];
+        const listaPruebas17 = [
+            "50L", "100L", "200L", "400L", "800L", "1500L",
+            "50E", "100E", "200E",
+            "50P", "100P", "200P",
+            "50M", "100M", "200M",
+            "200CI", "400CI"
+        ];
+        const setPruebas17 = new Set(listaPruebas17);
 
         const mapaRankingAnualDefault = {
             2020: { femenino: "1rx_ZegwnKb_556IVFcA3G2ZGaZvah9QK7R6DQG4liAU", masculino: "1WLOvsRPQxjkQ44YyjsMa39Wsl7YXR3C2s6qykpYFEp4" },
@@ -693,7 +705,7 @@
         const ID_INDICE_MINIMAS_DEFAULT = "1Uzg5wosX7xqbX-exrKrbJNAQ9-R-Jfz7q0hkCf8VrlI";
         let idHojaProyeccionActual = ID_HOJA_PROYECCION_DEFAULT;
         let idIndiceMinimasActual = ID_INDICE_MINIMAS_DEFAULT;
-        let anioBaseConfig = null; // Opcional en pestaña "Otros" (clave: aniobase)
+        let anioBaseConfig = null;
 
         const dbMesesDefault = {
             0: { anterior: { femenino: "1ew2ZN76WSGgCmW0C3G4DYZqRKXSfMuGKgqfbln-ot2U", masculino: "19pJtjIO83ffTW208iJoEMfXVRdaAvInTKfEv_Cme-HY" }, actual: { femenino: "1XwFuCgL4Cz5Hfl6cjFdQRQW9X2uedrN-5jtivNDHqkw", masculino: "1oG0o-eQuyymqOVg8CPn-3XrA_jxZOXHqg5IpwMLW960" } },
@@ -710,22 +722,30 @@
             11: { anterior: { femenino: "10_huEfNbcExCorzbss9v79QMrBOpc8O5e_N8dJ8qXCI", masculino: "1nCtHokQgMp-HbzIPXg1lxtovczl5wwxm4Aqo52JhAPM" }, actual: { femenino: "1iAwJ8MXNMaDMkZPQgPFiO1_-aoB-LFCKVqMMGoIn_ig", masculino: "1U-ahlm0ERPX9ORC2DqE1Hh5l6oII3vvWbazy15zP6V0" } }
         };
 
-        let configs = JSON.parse(JSON.stringify(configsDefault));
-        let mapaRankingAnual = JSON.parse(JSON.stringify(mapaRankingAnualDefault));
-        let dbMeses = JSON.parse(JSON.stringify(dbMesesDefault));
+        const configs = JSON.parse(JSON.stringify(configsDefault));
+        const mapaRankingAnual = JSON.parse(JSON.stringify(mapaRankingAnualDefault));
+        const dbMeses = JSON.parse(JSON.stringify(dbMesesDefault));
 
-        let cachePorcentajesProyeccion = {};
-        let cacheRankingsAnuales = {};
-        let cacheHojasHistorial = {};
-        let promesasHojasHistorialEnCurso = {};
-        let promesasCargaGenero = {};
-        let promesasMinimasTorneos = {}; // Lazy-loading de tablas de mínimas
+        // Almacén interno de datos y promesas deduplicadas (sin fugas en window)
+        const datosPorGenero = {
+            femenino: { actual: null, lista: [], prev: null },
+            masculino: { actual: null, lista: [], prev: null }
+        };
+        const cachePorcentajesProyeccion = {};
+        const cacheRankingsAnuales = {};
+        const promesasRankingAnual = {};
+        const cacheHojasHistorial = {};
+        const promesasHojasHistorialEnCurso = {};
+        const promesasHistorialGenero = {};
+        const promesasCargaGenero = {};
+        const mapasMinimasTorneos = {};
+        const promesasMinimasTorneos = {};
 
         let generoActual = "femenino";
         let nadadoresMap = new Map();
+        let nadadoresLista = [];
         let nadadoresPrevMap = new Map();
         let listaTorneosIndice = [];
-        let mapasMinimasTorneos = {};
         let nadadorActualCache = null;
 
         let tokenSeleccionActual = 0;
@@ -735,15 +755,38 @@
         let ultimosMesesCache = null;
         let ultimosResultadosCache = null;
         let indiceSugerenciaActiva = -1;
+        let sugerenciasVisibles = [];
+        let proyeccionLPDirty = false;
+        let versatilidadDirty = false;
+        let progresionDirty = false;
 
         let estadoProyeccion = {
             anios: [], edadesCol: [], marcasRealesStrs: [], marcasRealesSegs: [],
             baseIdx: -1, porcentajes: [], pruebaSel: ""
         };
 
+        // Referencias DOM cacheadas
+        const input = document.getElementById("buscadorNadador");
+        const listaSugerencias = document.getElementById("listaSugerencias");
+        const inputWrapper = document.getElementById("inputWrapper");
+
         // =====================================================================================
-        // NORMALIZACIÓN, SANITIZACIÓN Y MAPEO DINÁMICO DE COLUMNAS
+        // VALIDACIÓN, NORMALIZACIÓN Y MAPEO DINÁMICO DE COLUMNAS
         // =====================================================================================
+        function validarSheetId(id) {
+            if (!id) return null;
+            const limpio = String(id).trim();
+            return SHEET_ID_REGEX.test(limpio) ? limpio : null;
+        }
+
+        function construirUrlGViz(sheetId, sheetName, range, extraParams = "") {
+            const idValido = validarSheetId(sheetId);
+            if (!idValido) return null;
+            let url = `${GVIZ_BASE_ORIGIN}${idValido}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&range=${encodeURIComponent(range)}`;
+            if (extraParams) url += `&${extraParams}`;
+            return url;
+        }
+
         function normalizarNombre(str) {
             if (str === null || str === undefined) return "";
             return String(str)
@@ -755,29 +798,32 @@
                 .toUpperCase();
         }
 
-        function escapeHtml(valor) {
-            if (valor === null || valor === undefined) return "";
-            return String(valor)
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#39;");
+        function crearCelda(texto, opciones = {}) {
+            const td = document.createElement(opciones.tag || "td");
+            if (opciones.className) td.className = opciones.className;
+            if (opciones.bold) {
+                const b = document.createElement("b");
+                b.textContent = texto;
+                td.appendChild(b);
+            } else {
+                td.textContent = texto;
+            }
+            return td;
         }
 
         function extraerAnioNacimiento(cellOrVal) {
             if (cellOrVal === null || cellOrVal === undefined) return null;
-            let candidatos = [];
+            const candidatos = [];
             if (typeof cellOrVal === "object") {
                 if (cellOrVal.f !== undefined && cellOrVal.f !== null) candidatos.push(String(cellOrVal.f));
                 if (cellOrVal.v !== undefined && cellOrVal.v !== null) candidatos.push(String(cellOrVal.v));
             } else {
                 candidatos.push(String(cellOrVal));
             }
-            for (let txt of candidatos) {
-                let mDate = txt.match(/Date\((\d{4})\s*,/);
+            for (const txt of candidatos) {
+                const mDate = txt.match(/Date\((\d{4})\s*,/);
                 if (mDate) return parseInt(mDate[1], 10);
-                let mYear = txt.match(/\b(19|20)\d{2}\b/);
+                const mYear = txt.match(/\b(19|20)\d{2}\b/);
                 if (mYear) return parseInt(mYear[0], 10);
             }
             return null;
@@ -785,17 +831,16 @@
 
         function formatearFechaISO(dateObj) {
             if (!dateObj || isNaN(dateObj.getTime())) return "";
-            let yyyy = dateObj.getFullYear();
-            let mm = String(dateObj.getMonth() + 1).padStart(2, "0");
-            let dd = String(dateObj.getDate()).padStart(2, "0");
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+            const dd = String(dateObj.getDate()).padStart(2, "0");
             return `${yyyy}-${mm}-${dd}`;
         }
 
-        // Convierte cualquier celda de fecha de GViz (objeto {v, f}, Date(y,m,d) o texto)
-        // a una cadena limpia YYYY-MM-DD (o el texto original si no es parseable pero existe).
+        // Devuelve YYYY-MM-DD si la celda contiene una fecha válida, o "" si no tiene fecha parseable.
         function formatearFechaCelda(cell) {
             if (cell === null || cell === undefined) return "";
-            let candidatos = [];
+            const candidatos = [];
             if (typeof cell === "object") {
                 if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
                     candidatos.push(String(cell.f).trim());
@@ -804,32 +849,29 @@
                     candidatos.push(String(cell.v).trim());
                 }
             } else {
-                let s = String(cell).trim();
+                const s = String(cell).trim();
                 if (s) candidatos.push(s);
             }
-            for (let txt of candidatos) {
-                let d = parsearFechaFlexible(txt);
+            for (const txt of candidatos) {
+                const d = parsearFechaFlexible(txt);
                 if (d) return formatearFechaISO(d);
             }
-            return candidatos.length > 0 ? candidatos[0] : "";
+            return "";
         }
 
-        // Construye un buscador de índices de columna a partir de json.table.cols.
-        // Si la hoja tiene encabezados reconocibles, devuelve el índice real aunque se
-        // hayan insertado o movido columnas; si no, usa el fallback histórico.
         function crearBuscadorColumnas(json) {
             const etiquetas = (json && json.table && Array.isArray(json.table.cols))
                 ? json.table.cols.map(col => normalizarNombre(col && col.label ? col.label : ""))
                 : [];
             return function buscarColumna(aliasLista, fallbackIdx) {
-                for (let alias of aliasLista) {
+                for (const alias of aliasLista) {
                     const aliasNorm = normalizarNombre(alias);
-                    let exacto = etiquetas.findIndex(lbl => lbl === aliasNorm);
+                    const exacto = etiquetas.findIndex(lbl => lbl === aliasNorm);
                     if (exacto !== -1) return exacto;
                 }
-                for (let alias of aliasLista) {
+                for (const alias of aliasLista) {
                     const aliasNorm = normalizarNombre(alias);
-                    let parcial = etiquetas.findIndex(lbl => lbl && lbl.includes(aliasNorm));
+                    const parcial = etiquetas.findIndex(lbl => lbl && lbl.includes(aliasNorm));
                     if (parcial !== -1) return parcial;
                 }
                 return fallbackIdx;
@@ -837,25 +879,51 @@
         }
 
         // =====================================================================================
-        // UTILIDADES DE CARGA JSONP CON REINTENTO Y CONCURRENCIA LIMITADA
+        // TRANSPORTE SEGURO: FETCH + JSON.PARSE CON RESPALDO JSONP SOLO A DOCS.GOOGLE.COM
         // =====================================================================================
-        function cargarConfiguracion() {
-            if (!CONFIG_SHEET_ID || !CONFIG_SHEET_ID.trim()) {
-                console.warn("CONFIG_SHEET_ID no configurado: usando valores de respaldo (*Default).");
-                return Promise.resolve();
+        function parsearRespuestaGViz(textoCrudo) {
+            if (!textoCrudo) return null;
+            const inicio = textoCrudo.indexOf("{");
+            const fin = textoCrudo.lastIndexOf("}");
+            if (inicio === -1 || fin === -1 || fin <= inicio) return null;
+            try {
+                const parsed = JSON.parse(textoCrudo.slice(inicio, fin + 1));
+                return (parsed && parsed.table) ? parsed : null;
+            } catch (e) {
+                return null;
             }
-            return Promise.all([
-                cargarConfigPrincipal(),
-                cargarConfigMeses(),
-                cargarConfigRankingAnual(),
-                cargarConfigOtros()
-            ]);
+        }
+
+        async function intentarCargaFetch(baseUrl, timeoutMs) {
+            if (!baseUrl || !baseUrl.startsWith(GVIZ_BASE_ORIGIN)) return null;
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const sep = baseUrl.includes("?") ? "&" : "?";
+                const resp = await fetch(`${baseUrl}${sep}tqx=out:json`, {
+                    method: "GET",
+                    mode: "cors",
+                    credentials: "omit",
+                    referrerPolicy: "no-referrer",
+                    signal: controller.signal
+                });
+                if (!resp.ok) return null;
+                const txt = await resp.text();
+                return parsearRespuestaGViz(txt);
+            } catch (_) {
+                return null;
+            } finally {
+                clearTimeout(timeoutId);
+            }
         }
 
         function intentarCargaJSONP(baseUrl, timeoutMs) {
+            if (!baseUrl || !baseUrl.startsWith(GVIZ_BASE_ORIGIN)) {
+                return Promise.resolve(null);
+            }
             return new Promise((resolve) => {
                 const script = document.createElement("script");
-                const cbName = `jsonp_${Math.random().toString(36).substring(2)}_${Date.now()}`;
+                const cbName = `gviz_cb_${Math.random().toString(36).slice(2)}_${Date.now()}`;
                 let resuelto = false;
 
                 function limpiar() {
@@ -867,7 +935,6 @@
                 const timeoutId = setTimeout(() => {
                     if (resuelto) return;
                     resuelto = true;
-                    console.warn(`[cargarJSONP] Tiempo de espera agotado (${timeoutMs}ms): ${baseUrl}`);
                     limpiar();
                     resolve(null);
                 }, timeoutMs);
@@ -882,26 +949,27 @@
                 script.onerror = () => {
                     if (resuelto) return;
                     resuelto = true;
-                    console.warn(`[cargarJSONP] Error de red al cargar: ${baseUrl}`);
                     limpiar();
                     resolve(null);
                 };
 
-                script.src = `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}tqx=responseHandler:${cbName}`;
+                script.referrerPolicy = "no-referrer";
+                const sep = baseUrl.includes("?") ? "&" : "?";
+                script.src = `${baseUrl}${sep}tqx=responseHandler:${cbName}`;
                 document.body.appendChild(script);
             });
         }
 
-        async function cargarJSONP(baseUrl, timeoutMs = 8000) {
-            let resultado = await intentarCargaJSONP(baseUrl, timeoutMs);
+        // Prioriza fetch + JSON.parse (sin ejecución de scripts remotos); cae a JSONP solo si hay bloqueo CORS
+        async function cargarGViz(baseUrl, timeoutMs = 8000) {
+            if (!baseUrl) return null;
+            let resultado = await intentarCargaFetch(baseUrl, timeoutMs);
             if (resultado) return resultado;
 
-            console.warn(`[cargarJSONP] Reintentando una vez: ${baseUrl}`);
             resultado = await intentarCargaJSONP(baseUrl, timeoutMs);
-            if (!resultado) {
-                console.warn(`[cargarJSONP] Falló también el reintento → ${baseUrl}`);
-            }
-            return resultado;
+            if (resultado) return resultado;
+
+            return await intentarCargaFetch(baseUrl, timeoutMs);
         }
 
         let avisoErrorTimeoutId = null;
@@ -915,23 +983,39 @@
         }
 
         async function conConcurrenciaLimitada(items, limite, tareaPorItem) {
-            let resultados = new Array(items.length);
+            const resultados = new Array(items.length);
             let indice = 0;
             async function trabajador() {
                 while (indice < items.length) {
-                    let miIndice = indice++;
+                    const miIndice = indice++;
                     resultados[miIndice] = await tareaPorItem(items[miIndice], miIndice);
                 }
             }
-            let trabajadores = [];
+            const trabajadores = [];
             for (let i = 0; i < Math.min(limite, items.length); i++) trabajadores.push(trabajador());
             await Promise.all(trabajadores);
             return resultados;
         }
 
+        // =====================================================================================
+        // CONFIGURACIÓN DESDE CONFIG_SHEET_ID
+        // =====================================================================================
+        function cargarConfiguracion() {
+            if (!validarSheetId(CONFIG_SHEET_ID)) {
+                console.warn("CONFIG_SHEET_ID inválido: usando valores de respaldo.");
+                return Promise.resolve();
+            }
+            return Promise.all([
+                cargarConfigPrincipal(),
+                cargarConfigMeses(),
+                cargarConfigRankingAnual(),
+                cargarConfigOtros()
+            ]);
+        }
+
         function fetchConfigTab(sheetName, range, procesarFila) {
-            const url = `https://docs.google.com/spreadsheets/d/${CONFIG_SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&range=${range}`;
-            return cargarJSONP(url).then((json) => {
+            const url = construirUrlGViz(CONFIG_SHEET_ID, sheetName, range);
+            return cargarGViz(url).then((json) => {
                 if (!json) {
                     console.warn(`Config "${sheetName}": no se pudo cargar, se usa respaldo.`);
                     return;
@@ -950,23 +1034,25 @@
 
         function cargarConfigPrincipal() {
             return fetchConfigTab("Principal", "A2:D3", (c) => {
-                let genero = c[0] && c[0].v ? String(c[0].v).trim().toLowerCase() : "";
-                let id = c[1] && c[1].v ? String(c[1].v).trim() : "";
-                let sheet = c[2] && c[2].v ? String(c[2].v).trim() : "Filteru";
-                let prevId = c[3] && c[3].v ? String(c[3].v).trim() : "";
-                if (genero && id) {
-                    configs[genero] = { id, sheet, prevId };
+                const genero = c[0] && c[0].v ? String(c[0].v).trim().toLowerCase() : "";
+                const id = validarSheetId(c[1] && c[1].v);
+                const sheet = c[2] && c[2].v ? String(c[2].v).trim() : "Filteru";
+                const prevId = validarSheetId(c[3] && c[3].v) || "";
+                if ((genero === "femenino" || genero === "masculino") && id) {
+                    configs[genero] = { id, sheet, prevId: prevId || configs[genero].prevId };
                 }
             });
         }
 
         function cargarConfigMeses() {
             return fetchConfigTab("Meses", "A2:D49", (c) => {
-                let mesIndex = c[0] && c[0].v !== null ? parseInt(c[0].v, 10) : NaN;
-                let tipo = c[1] && c[1].v ? String(c[1].v).trim().toLowerCase() : "";
-                let genero = c[2] && c[2].v ? String(c[2].v).trim().toLowerCase() : "";
-                let sheetId = c[3] && c[3].v ? String(c[3].v).trim() : "";
-                if (!isNaN(mesIndex) && (tipo === "anterior" || tipo === "actual") && genero && sheetId) {
+                const mesIndex = c[0] && c[0].v !== null ? parseInt(c[0].v, 10) : NaN;
+                const tipo = c[1] && c[1].v ? String(c[1].v).trim().toLowerCase() : "";
+                const genero = c[2] && c[2].v ? String(c[2].v).trim().toLowerCase() : "";
+                const sheetId = validarSheetId(c[3] && c[3].v);
+                if (!isNaN(mesIndex) && mesIndex >= 0 && mesIndex <= 11 &&
+                    (tipo === "anterior" || tipo === "actual") &&
+                    (genero === "femenino" || genero === "masculino") && sheetId) {
                     if (!dbMeses[mesIndex]) dbMeses[mesIndex] = { anterior: {}, actual: {} };
                     dbMeses[mesIndex][tipo][genero] = sheetId;
                 }
@@ -975,10 +1061,10 @@
 
         function cargarConfigRankingAnual() {
             return fetchConfigTab("RankingAnual", "A2:C200", (c) => {
-                let anio = c[0] && c[0].v !== null ? parseInt(c[0].v, 10) : NaN;
-                let genero = c[1] && c[1].v ? String(c[1].v).trim().toLowerCase() : "";
-                let sheetId = c[2] && c[2].v ? String(c[2].v).trim() : "";
-                if (!isNaN(anio) && genero && sheetId) {
+                const anio = c[0] && c[0].v !== null ? parseInt(c[0].v, 10) : NaN;
+                const genero = c[1] && c[1].v ? String(c[1].v).trim().toLowerCase() : "";
+                const sheetId = validarSheetId(c[2] && c[2].v);
+                if (!isNaN(anio) && (genero === "femenino" || genero === "masculino") && sheetId) {
                     if (!mapaRankingAnual[anio]) mapaRankingAnual[anio] = {};
                     mapaRankingAnual[anio][genero] = sheetId;
                 }
@@ -987,33 +1073,34 @@
 
         function cargarConfigOtros() {
             return fetchConfigTab("Otros", "A2:B10", (c) => {
-                let clave = c[0] && c[0].v ? String(c[0].v).trim().toLowerCase() : "";
-                let valor = c[1] && c[1].v !== null ? String(c[1].v).trim() : "";
+                const clave = c[0] && c[0].v ? String(c[0].v).trim().toLowerCase() : "";
+                const valor = c[1] && c[1].v !== null ? String(c[1].v).trim() : "";
                 if (!clave || !valor) return;
-                if (clave === "proyeccion") idHojaProyeccionActual = valor;
-                else if (clave === "indiceminimas" || clave === "indice_minimas" || clave === "indice") idIndiceMinimasActual = valor;
-                else if (clave === "aniobase" || clave === "anio_base") {
-                    let parsed = parseInt(valor, 10);
-                    if (!isNaN(parsed)) anioBaseConfig = parsed;
+                if (clave === "proyeccion") {
+                    const id = validarSheetId(valor);
+                    if (id) idHojaProyeccionActual = id;
+                } else if (clave === "indiceminimas" || clave === "indice_minimas" || clave === "indice") {
+                    const id = validarSheetId(valor);
+                    if (id) idIndiceMinimasActual = id;
+                } else if (clave === "aniobase" || clave === "anio_base") {
+                    const parsed = parseInt(valor, 10);
+                    if (!isNaN(parsed) && parsed >= 2000 && parsed <= 2100) anioBaseConfig = parsed;
                 }
             });
         }
 
         // =====================================================================================
-        // PORCENTAJES DE PROYECCIÓN (con detección automática de formato % de Sheets)
+        // PORCENTAJES DE PROYECCIÓN
         // =====================================================================================
         function cargarPorcentajesProyeccion() {
-            const urlHojaProyeccion = `https://docs.google.com/spreadsheets/d/${idHojaProyeccionActual}/gviz/tq?sheet=Proyección&range=A1:C100&headers=0`;
-            return cargarJSONP(urlHojaProyeccion).then((json) => {
-                if (!json) {
-                    console.warn("No se pudieron cargar los % de proyección; se usará 0% donde falten datos.");
-                    return;
-                }
+            const url = construirUrlGViz(idHojaProyeccionActual, "Proyección", "A1:C100", "headers=0");
+            return cargarGViz(url).then((json) => {
+                if (!json) return;
                 const leerPct = (celda) => {
                     if (!celda || celda.v === null || celda.v === undefined) return 0;
-                    let num = parseFloat(celda.v);
+                    const num = parseFloat(celda.v);
                     if (isNaN(num)) return 0;
-                    let esFormatoPct = celda.f && String(celda.f).includes("%");
+                    const esFormatoPct = celda.f && String(celda.f).includes("%");
                     if (esFormatoPct || (Math.abs(num) > 0 && Math.abs(num) < 0.5)) {
                         return num * 100;
                     }
@@ -1023,7 +1110,7 @@
                 if (json.table && json.table.rows) {
                     json.table.rows.forEach(row => {
                         if (row.c && row.c[0] && row.c[0].v !== null) {
-                            let edad = parseInt(row.c[0].v, 10);
+                            const edad = parseInt(row.c[0].v, 10);
                             if (!isNaN(edad)) {
                                 cachePorcentajesProyeccion[edad] = {
                                     femenino: leerPct(row.c[1]),
@@ -1037,22 +1124,22 @@
         }
 
         // =====================================================================================
-        // ÍNDICE Y CARGA DIFERIDA (LAZY LOADING) DE MARCAS MÍNIMAS
+        // ÍNDICE Y CARGA DIFERIDA DE MARCAS MÍNIMAS
         // =====================================================================================
         function cargarIndiceMinimas() {
-            const url = `https://docs.google.com/spreadsheets/d/${idIndiceMinimasActual}/gviz/tq?sheet=Indice&range=A2:G26`;
-            return cargarJSONP(url).then((json) => {
+            const url = construirUrlGViz(idIndiceMinimasActual, "Indice", "A2:G26");
+            return cargarGViz(url).then((json) => {
                 listaTorneosIndice = [];
                 if (json && json.table && json.table.rows) {
                     json.table.rows.forEach((row, idx) => {
                         if (row.c && row.c[0] && row.c[0].v !== null) {
-                            let nombreTorneo = String(row.c[0].v).trim();
-                            let sedeAnio = row.c[1] && row.c[1].v !== null ? String(row.c[1].v).trim() : "";
-                            let fechaTorneo = row.c[2] && (row.c[2].f || row.c[2].v !== null) ? String(row.c[2].f || row.c[2].v).trim() : "";
-                            let fechaInicio = row.c[3] && (row.c[3].f || row.c[3].v !== null) ? String(row.c[3].f || row.c[3].v).trim() : "";
-                            let fechaCierre = row.c[4] && (row.c[4].f || row.c[4].v !== null) ? String(row.c[4].f || row.c[4].v).trim() : "";
-                            let enlace = row.c[5] && row.c[5].v !== null ? String(row.c[5].v).trim() : "";
-                            let categoriasConvocadas = row.c[6] && row.c[6].v !== null ? String(row.c[6].v).trim() : "";
+                            const nombreTorneo = String(row.c[0].v).trim();
+                            const sedeAnio = row.c[1] && row.c[1].v !== null ? String(row.c[1].v).trim() : "";
+                            const fechaTorneo = row.c[2] && (row.c[2].f || row.c[2].v !== null) ? String(row.c[2].f || row.c[2].v).trim() : "";
+                            const fechaInicio = row.c[3] && (row.c[3].f || row.c[3].v !== null) ? String(row.c[3].f || row.c[3].v).trim() : "";
+                            const fechaCierre = row.c[4] && (row.c[4].f || row.c[4].v !== null) ? String(row.c[4].f || row.c[4].v).trim() : "";
+                            const enlace = row.c[5] && row.c[5].v !== null ? String(row.c[5].v).trim() : "";
+                            const categoriasConvocadas = row.c[6] && row.c[6].v !== null ? String(row.c[6].v).trim() : "";
 
                             listaTorneosIndice.push({
                                 index: idx,
@@ -1067,7 +1154,6 @@
                         }
                     });
                 } else {
-                    console.warn("No se pudo cargar el índice de torneos/mínimas.");
                     mostrarAvisoCargaFallida("No se pudo cargar el índice de torneos y marcas mínimas.");
                 }
                 poblarSelectTorneos();
@@ -1082,34 +1168,38 @@
             if (!select) return;
             select.innerHTML = "";
             if (listaTorneosIndice.length === 0) {
-                let opt = document.createElement("option");
+                const opt = document.createElement("option");
                 opt.textContent = "No hay torneos disponibles";
                 select.appendChild(opt);
                 return;
             }
+            const frag = document.createDocumentFragment();
             listaTorneosIndice.forEach(t => {
-                let opt = document.createElement("option");
-                opt.value = t.index;
+                const opt = document.createElement("option");
+                opt.value = String(t.index);
                 opt.textContent = t.nombre;
-                select.appendChild(opt);
+                frag.appendChild(opt);
             });
+            select.appendChild(frag);
         }
 
         function extraerInfoEnlace(urlF) {
             if (!urlF) return { id: idIndiceMinimasActual, sheet: null };
-            let str = String(urlF).trim();
-            let matchId = str.match(/\/d\/([a-zA-Z0-9-_]+)/);
-            let spreadsheetId = matchId ? matchId[1] : idIndiceMinimasActual;
+            const str = String(urlF).trim();
+            const matchId = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            const idExtraido = matchId ? validarSheetId(matchId[1]) : null;
+            const spreadsheetId = idExtraido || idIndiceMinimasActual;
             try {
-                let urlObj = new URL(str);
-                let sheetParam = urlObj.searchParams.get("sheet");
-                if (sheetParam) return { id: spreadsheetId, sheet: sheetParam };
-            } catch (e) {}
-            let sheetName = !str.startsWith("http") ? str : null;
+                const urlObj = new URL(str);
+                if (urlObj.hostname === "docs.google.com") {
+                    const sheetParam = urlObj.searchParams.get("sheet");
+                    if (sheetParam) return { id: spreadsheetId, sheet: sheetParam };
+                }
+            } catch (_) {}
+            const sheetName = !str.startsWith("http") ? str : null;
             return { id: spreadsheetId, sheet: sheetName };
         }
 
-        // Descarga la tabla de mínimas de UN solo torneo bajo demanda y la guarda en caché
         function obtenerTablaMinimasTorneo(selectedIdx) {
             if (mapasMinimasTorneos[selectedIdx]) {
                 return Promise.resolve(mapasMinimasTorneos[selectedIdx]);
@@ -1120,16 +1210,13 @@
             const t = listaTorneosIndice[selectedIdx];
             if (!t) return Promise.resolve(null);
 
-            let info = extraerInfoEnlace(t.enlace);
-            let sheetName = info.sheet || t.nombre;
-            let url = `https://docs.google.com/spreadsheets/d/${info.id}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&range=A2:W`;
+            const info = extraerInfoEnlace(t.enlace);
+            const sheetName = info.sheet || t.nombre;
+            const url = construirUrlGViz(info.id, sheetName, "A2:W");
 
-            const promesa = cargarJSONP(url).then((json) => {
+            const promesa = cargarGViz(url).then((json) => {
                 delete promesasMinimasTorneos[selectedIdx];
-                if (!json) {
-                    console.warn(`No se pudo cargar la tabla de mínimas del torneo "${t.nombre}".`);
-                    return null;
-                }
+                if (!json) return null;
                 const mapa = parsearTablaMinimasJson(json, t.nombre);
                 mapasMinimasTorneos[selectedIdx] = mapa;
                 return mapa;
@@ -1139,10 +1226,10 @@
             return promesa;
         }
 
-        let hojasConAvisoEstructura = new Set();
+        const hojasConAvisoEstructura = new Set();
         function advertirSiEstructuraInesperada(nombreHoja, row, minColumnas) {
             if (hojasConAvisoEstructura.has(nombreHoja)) return;
-            let columnas = row && row.c ? row.c.length : 0;
+            const columnas = row && row.c ? row.c.length : 0;
             if (columnas < minColumnas) {
                 hojasConAvisoEstructura.add(nombreHoja);
                 console.warn(`[Estructura] "${nombreHoja}" trae ${columnas} columna(s), se esperaban al menos ${minColumnas}.`);
@@ -1150,8 +1237,8 @@
         }
 
         function parsearTablaMinimasJson(json, nombreTorneo) {
-            let map = new Map();
-            let anioMayores = { DAMAS: Infinity, VARONES: Infinity };
+            const map = new Map();
+            const anioMayores = { DAMAS: Infinity, VARONES: Infinity };
             if (json && json.table && json.table.rows) {
                 const buscarCol = crearBuscadorColumnas(json);
                 const idxCat = buscarCol(["CATEGORIA", "CAT"], 1);
@@ -1163,68 +1250,64 @@
 
                 let primeraFila = true;
                 json.table.rows.forEach(row => {
-                    if (row.c) {
-                        if (primeraFila) {
-                            advertirSiEstructuraInesperada(`Mínimas: ${nombreTorneo || "torneo"}`, row, 22);
-                            primeraFila = false;
+                    if (!row.c) return;
+                    if (primeraFila) {
+                        advertirSiEstructuraInesperada(`Mínimas: ${nombreTorneo || "torneo"}`, row, 22);
+                        primeraFila = false;
+                    }
+                    const categoriaVisible = row.c[idxCat] && row.c[idxCat].v !== null ? String(row.c[idxCat].v).trim() : "";
+                    const categoria = normalizarNombre(categoriaVisible);
+                    const generoRaw = row.c[idxGen] && row.c[idxGen].v !== null ? normalizarNombre(row.c[idxGen].v) : "";
+                    if (!generoRaw || generoRaw === "GENERO" || categoria === "CATEGORIA") return;
+
+                    const genero = generoRaw.startsWith("FEM") || generoRaw.startsWith("DAM")
+                        ? "DAMAS"
+                        : (generoRaw.startsWith("MAS") || generoRaw.startsWith("VAR") ? "VARONES" : generoRaw);
+
+                    const edadTexto = row.c[idxEdad] && row.c[idxEdad].v !== null ? String(row.c[idxEdad].v).trim() : "";
+                    const edadNum = edadTexto.toUpperCase().replace(/\D/g, "");
+                    const anioCat = extraerAnioNacimiento(row.c[idxAnioCat]);
+
+                    let fechaInicio = "";
+                    if (row.c.length > idxFechaIni && row.c[idxFechaIni]) {
+                        fechaInicio = formatearFechaCelda(row.c[idxFechaIni]);
+                    }
+
+                    const pruebasMap = {};
+                    listaPruebas17.forEach((p, idx) => {
+                        const colIdx = indicesPruebas[idx];
+                        const tVal = limpiarTiempo(row.c[colIdx]);
+                        if (tVal) {
+                            pruebasMap[p] = {
+                                tiempoStr: tVal,
+                                segundos: tiempoASegundos(tVal)
+                            };
                         }
-                        let categoriaVisible = row.c[idxCat] && row.c[idxCat].v !== null ? String(row.c[idxCat].v).trim() : "";
-                        let categoria = normalizarNombre(categoriaVisible);
-                        let generoRaw = row.c[idxGen] && row.c[idxGen].v !== null ? normalizarNombre(row.c[idxGen].v) : "";
-                        // Saltar encabezados repetidos (ej. fila 14 entre DAMAS y VARONES)
-                        if (!generoRaw || generoRaw === "GENERO" || categoria === "CATEGORIA") return;
+                    });
 
-                        let genero = generoRaw.startsWith("FEM") || generoRaw.startsWith("DAM")
-                            ? "DAMAS"
-                            : (generoRaw.startsWith("MAS") || generoRaw.startsWith("VAR") ? "VARONES" : generoRaw);
+                    const registro = {
+                        categoria,
+                        categoriaVisible: categoriaVisible || categoria,
+                        genero,
+                        edad: edadNum,
+                        edadTexto: edadTexto || edadNum,
+                        anioCat,
+                        fechaInicio,
+                        pruebas: pruebasMap
+                    };
 
-                        let edadTexto = row.c[idxEdad] && row.c[idxEdad].v !== null ? String(row.c[idxEdad].v).trim() : "";
-                        let edadNum = edadTexto.toUpperCase().replace(/\D/g, "");
-                        let anioCat = extraerAnioNacimiento(row.c[idxAnioCat]);
-
-                        let fechaInicio = "";
-                        if (row.c.length > idxFechaIni && row.c[idxFechaIni]) {
-                            fechaInicio = formatearFechaCelda(row.c[idxFechaIni]);
+                    if (anioCat) {
+                        if (anioMayores[genero] !== undefined && anioCat < anioMayores[genero]) {
+                            anioMayores[genero] = anioCat;
                         }
+                        map.set(`${genero}_ANIO_${anioCat}`, registro);
+                    }
 
-                        let pruebasMap = {};
-                        listaPruebas17.forEach((p, idx) => {
-                            let colIdx = indicesPruebas[idx];
-                            let cell = row.c[colIdx];
-                            let tVal = limpiarTiempo(cell);
-                            if (tVal) {
-                                pruebasMap[p] = {
-                                    tiempoStr: tVal,
-                                    segundos: tiempoASegundos(tVal)
-                                };
-                            }
-                        });
-
-                        let registro = {
-                            categoria,
-                            categoriaVisible: categoriaVisible || categoria,
-                            genero,
-                            edad: edadNum,
-                            edadTexto: edadTexto || edadNum,
-                            anioCat,
-                            fechaInicio,
-                            pruebas: pruebasMap
-                        };
-
-                        if (anioCat) {
-                            if (anioMayores[genero] !== undefined && anioCat < anioMayores[genero]) {
-                                anioMayores[genero] = anioCat;
-                            }
-                            map.set(`${genero}_ANIO_${anioCat}`, registro);
-                        }
-
-                        let keyCatEdad = `${genero}_${categoria}_${edadNum}`;
-                        let keyCatSolo = `${genero}_${categoria}`;
-
-                        map.set(keyCatEdad, registro);
-                        if (!map.has(keyCatSolo)) {
-                            map.set(keyCatSolo, registro);
-                        }
+                    const keyCatEdad = `${genero}_${categoria}_${edadNum}`;
+                    const keyCatSolo = `${genero}_${categoria}`;
+                    map.set(keyCatEdad, registro);
+                    if (!map.has(keyCatSolo)) {
+                        map.set(keyCatSolo, registro);
                     }
                 });
             }
@@ -1232,38 +1315,28 @@
             return map;
         }
 
-        function onCambioTorneoMinimas() {
-            if (nadadorActualCache) {
-                procesarPanelMMIC(nadadorActualCache);
-            }
-        }
-
         // =====================================================================================
-        // CARGA DE DATOS PRINCIPALES (Filteru) CON MAPEO DINÁMICO DE COLUMNAS
+        // CARGA DE DATOS PRINCIPALES (Filteru)
         // =====================================================================================
         function cargarDatos(genero) {
             const conf = configs[genero];
-            const inputElement = document.getElementById("buscadorNadador");
-            const urlActual = `https://docs.google.com/spreadsheets/d/${conf.id}/gviz/tq?sheet=${encodeURIComponent(conf.sheet)}&range=A1:N`;
-            const urlPrev = `https://docs.google.com/spreadsheets/d/${conf.prevId}/gviz/tq?sheet=${encodeURIComponent(conf.sheet)}&range=A1:N`;
+            const urlActual = construirUrlGViz(conf.id, conf.sheet, "A1:N");
+            const urlPrev = construirUrlGViz(conf.prevId, conf.sheet, "A1:N");
 
-            const pActual = cargarJSONP(urlActual).then((json) => {
+            const pActual = cargarGViz(urlActual).then((json) => {
                 if (json) {
                     procesarDatosGenericos(json, genero, false);
                 } else {
-                    console.warn(`No se pudieron cargar los datos de nadadores (${genero}).`);
                     if (genero === generoActual) {
-                        inputElement.placeholder = "Error al cargar datos. Intenta recargar la página.";
+                        input.placeholder = "Error al cargar datos. Intenta recargar la página.";
                     }
                     mostrarAvisoCargaFallida(`No se pudieron cargar los datos de nadadores (${genero}). Verifica tu conexión e intenta recargar la página.`);
                 }
             });
 
-            const pPrev = cargarJSONP(urlPrev).then((json) => {
+            const pPrev = cargarGViz(urlPrev).then((json) => {
                 if (json) {
                     procesarDatosGenericos(json, genero, true);
-                } else {
-                    console.warn(`No se pudieron cargar los datos de temporada anterior (${genero}).`);
                 }
             });
 
@@ -1272,9 +1345,9 @@
 
         function formatearNombrePrueba(textoPrueba) {
             if (!textoPrueba) return "";
-            let upper = String(textoPrueba).toUpperCase();
-            let matchDistancia = upper.match(/\d+/);
-            let distancia = matchDistancia ? matchDistancia[0] : "";
+            const upper = String(textoPrueba).toUpperCase();
+            const matchDistancia = upper.match(/\d+/);
+            const distancia = matchDistancia ? matchDistancia[0] : "";
 
             let inicialEstilo = "";
             if (upper.includes("LIBRE") || upper.includes("FREE")) inicialEstilo = "L";
@@ -1289,20 +1362,18 @@
         function limpiarTiempo(cell) {
             if (!cell) return "";
             let val = "";
-            if (typeof cell === 'object') {
+            if (typeof cell === "object") {
                 if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== "") {
                     val = String(cell.f);
                 } else if (cell.v !== undefined && cell.v !== null) {
-                    let rawV = String(cell.v);
-                    // Manejo de formato Date(1899,11,30,h,m,s) sin propiedad .f
-                    let mDate = rawV.match(/Date\(\d+,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\)/);
+                    const rawV = String(cell.v);
+                    const mDate = rawV.match(/Date\(\d+,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*(\d+))?\)/);
                     if (mDate) {
-                        let hh = parseInt(mDate[1], 10);
-                        let mm = parseInt(mDate[2], 10);
-                        let ss = parseInt(mDate[3], 10);
-                        let ms = mDate[4] ? Math.round(parseInt(mDate[4], 10) / 10) : 0;
-                        let totalSeg = hh * 3600 + mm * 60 + ss + (ms / 100);
-                        return segundosATiempo(totalSeg);
+                        const hh = parseInt(mDate[1], 10);
+                        const mm = parseInt(mDate[2], 10);
+                        const ss = parseInt(mDate[3], 10);
+                        const ms = mDate[4] ? Math.round(parseInt(mDate[4], 10) / 10) : 0;
+                        return segundosATiempo(hh * 3600 + mm * 60 + ss + (ms / 100));
                     }
                     val = rawV;
                 }
@@ -1311,7 +1382,6 @@
             }
             val = val.trim();
             if (!val) return "";
-            // Quitar prefijo "00:" de horas si existe (ej. "00:01:02.45" -> "01:02.45")
             if (/^00:\d{2}:\d{2}(\.\d+)?$/.test(val)) {
                 val = val.slice(3);
             }
@@ -1320,33 +1390,28 @@
 
         function tiempoASegundos(str) {
             if (!str) return null;
-            str = String(str).trim();
-            if (!str || str === "-") return null;
-            let parts = str.split(':');
+            const s = String(str).trim();
+            if (!s || s === "-") return null;
+            const parts = s.split(":");
             if (parts.length === 3) {
-                let hrs = parseFloat(parts[0]) || 0;
-                let min = parseFloat(parts[1]) || 0;
-                let sec = parseFloat(parts[2]) || 0;
-                return hrs * 3600 + min * 60 + sec;
-            } else if (parts.length === 2) {
-                let min = parseFloat(parts[0]) || 0;
-                let sec = parseFloat(parts[1]) || 0;
-                return min * 60 + sec;
-            } else if (parts.length === 1) {
-                let val = parseFloat(parts[0]);
+                return (parseFloat(parts[0]) || 0) * 3600 + (parseFloat(parts[1]) || 0) * 60 + (parseFloat(parts[2]) || 0);
+            }
+            if (parts.length === 2) {
+                return (parseFloat(parts[0]) || 0) * 60 + (parseFloat(parts[1]) || 0);
+            }
+            if (parts.length === 1) {
+                const val = parseFloat(parts[0]);
                 return isNaN(val) ? null : val;
             }
             return null;
         }
 
         function segundosATiempo(segs) {
-            if (segs === null || isNaN(segs)) return "";
-            let min = Math.floor(segs / 60);
-            let sec = segs % 60;
+            if (segs === null || isNaN(segs) || segs < 0) return "";
+            const min = Math.floor(segs / 60);
+            const sec = segs % 60;
             let secFormatted = sec.toFixed(2);
-            if (sec < 10 && min > 0) {
-                secFormatted = "0" + secFormatted;
-            }
+            if (sec < 10 && min > 0) secFormatted = "0" + secFormatted;
             return min > 0 ? `${min}:${secFormatted}` : secFormatted;
         }
 
@@ -1363,64 +1428,63 @@
 
         function parsearFechaFlexible(valor) {
             if (valor === null || valor === undefined) return null;
-            let str = String(valor).trim();
+            const str = String(valor).trim();
             if (!str || str === "-") return null;
 
-            let mCrudo = str.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
+            const mCrudo = str.match(/Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})/);
             if (mCrudo) {
-                let d = new Date(parseInt(mCrudo[1], 10), parseInt(mCrudo[2], 10), parseInt(mCrudo[3], 10));
+                const d = new Date(parseInt(mCrudo[1], 10), parseInt(mCrudo[2], 10), parseInt(mCrudo[3], 10));
                 if (!isNaN(d.getTime())) return d;
             }
 
-            let mISO = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+            const mISO = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
             if (mISO) {
-                let d = new Date(parseInt(mISO[1], 10), parseInt(mISO[2], 10) - 1, parseInt(mISO[3], 10));
+                const d = new Date(parseInt(mISO[1], 10), parseInt(mISO[2], 10) - 1, parseInt(mISO[3], 10));
                 if (!isNaN(d.getTime())) return d;
             }
 
-            let mDMY = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+            const mDMY = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
             if (mDMY) {
                 let dd = parseInt(mDMY[1], 10), mm = parseInt(mDMY[2], 10), yyyy = parseInt(mDMY[3], 10);
-                if (mm > 12 && dd <= 12) { [dd, mm] = [mm, dd]; }
-                let d = new Date(yyyy, mm - 1, dd);
+                if (mm > 12 && dd <= 12) [dd, mm] = [mm, dd];
+                const d = new Date(yyyy, mm - 1, dd);
                 if (!isNaN(d.getTime())) return d;
             }
 
-            let mDMY2 = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2})(?!\d)/);
+            const mDMY2 = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{2})(?!\d)/);
             if (mDMY2) {
                 let dd = parseInt(mDMY2[1], 10), mm = parseInt(mDMY2[2], 10), yy = parseInt(mDMY2[3], 10);
-                if (mm > 12 && dd <= 12) { [dd, mm] = [mm, dd]; }
-                let yyyy = yy + (yy < 70 ? 2000 : 1900);
-                let d = new Date(yyyy, mm - 1, dd);
+                if (mm > 12 && dd <= 12) [dd, mm] = [mm, dd];
+                const yyyy = yy + (yy < 70 ? 2000 : 1900);
+                const d = new Date(yyyy, mm - 1, dd);
                 if (!isNaN(d.getTime())) return d;
             }
 
-            let strSinAcentos = str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-            let mTexto = strSinAcentos.match(/(\d{1,2})\s*(?:de)?\s*[-\s]?([a-z]+)[-\s]?(?:de)?\s*(\d{4})/);
+            const strSinAcentos = str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const mTexto = strSinAcentos.match(/(\d{1,2})\s*(?:de)?\s*[-\s]?([a-z]+)[-\s]?(?:de)?\s*(\d{4})/);
             if (mTexto) {
-                let dd = parseInt(mTexto[1], 10);
-                let yyyy = parseInt(mTexto[3], 10);
-                let nombreMes = mTexto[2];
-                let mesIdx = NOMBRES_MES_ES[nombreMes] !== undefined ? NOMBRES_MES_ES[nombreMes] : NOMBRES_MES_ES[nombreMes.slice(0, 3)];
+                const dd = parseInt(mTexto[1], 10);
+                const yyyy = parseInt(mTexto[3], 10);
+                const nombreMes = mTexto[2];
+                const mesIdx = NOMBRES_MES_ES[nombreMes] !== undefined ? NOMBRES_MES_ES[nombreMes] : NOMBRES_MES_ES[nombreMes.slice(0, 3)];
                 if (mesIdx !== undefined && !isNaN(dd) && !isNaN(yyyy)) {
-                    let d = new Date(yyyy, mesIdx, dd);
+                    const d = new Date(yyyy, mesIdx, dd);
                     if (!isNaN(d.getTime())) return d;
                 }
             }
 
-            let dNativo = new Date(str);
-            if (!isNaN(dNativo.getTime())) return dNativo;
-            return null;
+            const dNativo = new Date(str);
+            return !isNaN(dNativo.getTime()) ? dNativo : null;
         }
 
         function parsearFechaToTimestamp(fechaStr) {
-            let d = parsearFechaFlexible(fechaStr);
+            const d = parsearFechaFlexible(fechaStr);
             return d ? d.getTime() : 0;
         }
 
         function extraerFechasDeTexto(str) {
             if (!str) return [];
-            let patrones = [
+            const patrones = [
                 /Date\(\d{4},\s*\d{1,2},\s*\d{1,2}\)/g,
                 /\d{4}[-/]\d{1,2}[-/]\d{1,2}/g,
                 /\d{1,2}[-/]\d{1,2}[-/]\d{4}/g,
@@ -1428,17 +1492,15 @@
                 /\d{1,2}\s*(?:de)?\s*[-\s]?[a-záéíóúA-ZÁÉÍÓÚ]+[-\s]?(?:de)?\s*\d{4}/g
             ];
 
-            let rangosOcupados = [];
-            function seSolapaConAceptado(inicio, fin) {
-                return rangosOcupados.some(r => inicio < r.fin && fin > r.inicio);
-            }
+            const rangosOcupados = [];
+            const seSolapa = (inicio, fin) => rangosOcupados.some(r => inicio < r.fin && fin > r.inicio);
 
-            let aceptados = [];
+            const aceptados = [];
             patrones.forEach(rx => {
                 let m;
                 while ((m = rx.exec(str)) !== null) {
-                    let inicio = m.index, fin = m.index + m[0].length;
-                    if (!seSolapaConAceptado(inicio, fin)) {
+                    const inicio = m.index, fin = m.index + m[0].length;
+                    if (!seSolapa(inicio, fin)) {
                         rangosOcupados.push({ inicio, fin });
                         aceptados.push({ index: inicio, texto: m[0] });
                     }
@@ -1446,19 +1508,17 @@
             });
             aceptados.sort((a, b) => a.index - b.index);
 
-            let fechas = aceptados.map(e => parsearFechaFlexible(e.texto)).filter(d => d !== null);
+            let fechas = aceptados.map(e => parsearFechaFlexible(e.texto)).filter(Boolean);
 
             if (fechas.length === 1 && aceptados.length === 1) {
-                let textoAntes = str.slice(0, aceptados[0].index);
-                let mDiaSuelto = textoAntes.match(/(\d{1,2})\s*(?:al|a|-|–|—)\s*$/i);
+                const textoAntes = str.slice(0, aceptados[0].index);
+                const mDiaSuelto = textoAntes.match(/(\d{1,2})\s*(?:al|a|-|–|—)\s*$/i);
                 if (mDiaSuelto) {
-                    let diaInicio = parseInt(mDiaSuelto[1], 10);
-                    let fechaBase = fechas[0];
+                    const diaInicio = parseInt(mDiaSuelto[1], 10);
+                    const fechaBase = fechas[0];
                     if (diaInicio >= 1 && diaInicio <= 31) {
-                        let fechaInicio = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), diaInicio);
-                        if (!isNaN(fechaInicio.getTime())) {
-                            fechas = [fechaInicio, fechaBase];
-                        }
+                        const fechaInicio = new Date(fechaBase.getFullYear(), fechaBase.getMonth(), diaInicio);
+                        if (!isNaN(fechaInicio.getTime())) fechas = [fechaInicio, fechaBase];
                     }
                 }
             }
@@ -1467,47 +1527,40 @@
 
         function parsearRangoFechasTorneo(fechaStr) {
             if (!fechaStr) return { start: null, end: null };
-            let fechas = extraerFechasDeTexto(String(fechaStr));
+            const fechas = extraerFechasDeTexto(String(fechaStr));
             if (fechas.length === 0) return { start: null, end: null };
-            let start = fechas[0];
-            let end = fechas.length > 1 ? fechas[1] : fechas[0];
-            return { start, end };
+            return { start: fechas[0], end: fechas.length > 1 ? fechas[1] : fechas[0] };
         }
 
         function obtenerEstadoFechaTorneo(fechaStr) {
-            let { start, end } = parsearRangoFechasTorneo(fechaStr);
+            const { start, end } = parsearRangoFechasTorneo(fechaStr);
             if (!start || !end) return "";
-            let now = new Date();
+            const now = new Date();
             now.setHours(0, 0, 0, 0);
             start.setHours(0, 0, 0, 0);
             end.setHours(0, 0, 0, 0);
 
             if (now > end) return " (Finalizado)";
-            else if (now >= start && now <= end) return " (En desarrollo)";
-            else {
-                let diffTime = start - now;
-                let diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
-                if (diffWeeks <= 0) diffWeeks = 1;
-                return ` (Faltan ${diffWeeks} ${diffWeeks === 1 ? 'semana' : 'semanas'})`;
-            }
+            if (now >= start && now <= end) return " (En desarrollo)";
+            let diffWeeks = Math.ceil((start - now) / (1000 * 60 * 60 * 24 * 7));
+            if (diffWeeks <= 0) diffWeeks = 1;
+            return ` (Faltan ${diffWeeks} ${diffWeeks === 1 ? "semana" : "semanas"})`;
         }
 
         function obtenerEstadoPeriodoClasificacion(fechaInicioStr, fechaCierreStr) {
-            let tsStart = parsearFechaToTimestamp(fechaInicioStr);
-            let tsEnd = parsearFechaToTimestamp(fechaCierreStr);
+            const tsStart = parsearFechaToTimestamp(fechaInicioStr);
+            const tsEnd = parsearFechaToTimestamp(fechaCierreStr);
             if (!tsStart || !tsEnd) return "";
-
-            let now = new Date();
+            const now = new Date();
             now.setHours(0, 0, 0, 0);
-            let tsNow = now.getTime();
-
+            const tsNow = now.getTime();
             if (tsNow < tsStart) return " (Aún no inicia)";
-            else if (tsNow > tsEnd) return " (Finalizado)";
-            else return " (Activo)";
+            if (tsNow > tsEnd) return " (Finalizado)";
+            return " (Activo)";
         }
 
         function procesarDatosGenericos(json, genero, esPrevio = false) {
-            let mapaTemp = new Map();
+            const mapaTemp = new Map();
             if (json && json.table && json.table.rows) {
                 const buscarCol = crearBuscadorColumnas(json);
                 const idxRank = buscarCol(["POSC.", "POSC", "RANKING", "POSICION"], 0);
@@ -1524,59 +1577,68 @@
 
                 let primeraFila = true;
                 json.table.rows.forEach(row => {
-                    if (row.c && row.c[idxNadador] && row.c[idxNadador].v) {
-                        let nombreVisible = String(row.c[idxNadador].v).replace(/\s+/g, " ").trim();
-                        let nombreKey = normalizarNombre(nombreVisible);
-                        // Saltar fila si GViz incluyó encabezados como primera fila de datos
-                        if (nombreKey === "NADADOR" || nombreKey === "NOMBRE") return;
+                    if (!row.c || !row.c[idxNadador] || !row.c[idxNadador].v) return;
+                    const nombreVisible = String(row.c[idxNadador].v).replace(/\s+/g, " ").trim();
+                    const nombreKey = normalizarNombre(nombreVisible);
+                    if (nombreKey === "NADADOR" || nombreKey === "NOMBRE") return;
 
-                        if (primeraFila) {
-                            advertirSiEstructuraInesperada(`Nadadores (${genero}${esPrevio ? ", temporada anterior" : ""})`, row, 12);
-                            primeraFila = false;
-                        }
-
-                        let rawPrueba = (row.c[idxPrueba] && row.c[idxPrueba].v !== null) ? row.c[idxPrueba].v : "";
-                        let pruebaFormateada = formatearNombrePrueba(rawPrueba);
-                        let ranking = (row.c[idxRank] && row.c[idxRank].v !== null) ? row.c[idxRank].v : "-";
-                        let rawTiempo = (row.c[idxTiempo] && row.c[idxTiempo] !== null) ? row.c[idxTiempo] : "";
-                        let tiempo = limpiarTiempo(rawTiempo);
-                        let puntosWA = (row.c[idxPWA] && row.c[idxPWA].v !== null) ? parseFloat(row.c[idxPWA].v) || 0 : 0;
-                        let fechaTorneo = (row.c.length > idxFecha && row.c[idxFecha]) ? formatearFechaCelda(row.c[idxFecha]) : "";
-                        let liga = (row.c.length > idxLiga && row.c[idxLiga] && row.c[idxLiga].v !== null) ? String(row.c[idxLiga].v).trim() : "";
-                        let club = (row.c.length > idxClub && row.c[idxClub] && row.c[idxClub].v !== null) ? String(row.c[idxClub].v).trim() : "";
-                        let categoria = (row.c.length > idxCat && row.c[idxCat] && row.c[idxCat].v !== null) ? String(row.c[idxCat].v).trim() : "";
-                        let edad = (row.c.length > idxEdad && row.c[idxEdad] && row.c[idxEdad].v !== null) ? String(row.c[idxEdad].v).trim() : "";
-                        let celdaAnioNac = (row.c.length > idxAnioNac) ? row.c[idxAnioNac] : null;
-                        let anioMesCat = (celdaAnioNac && (celdaAnioNac.f || celdaAnioNac.v !== null)) ? String(celdaAnioNac.f || celdaAnioNac.v).trim() : "";
-                        let anioNacimiento = extraerAnioNacimiento(celdaAnioNac);
-
-                        if (!mapaTemp.has(nombreKey)) {
-                            mapaTemp.set(nombreKey, { key: nombreKey, nombre: nombreVisible, categoria, edad, anioMesCat, anioNacimiento, liga, club, pruebas: [] });
-                        } else if (!mapaTemp.get(nombreKey).anioNacimiento && anioNacimiento) {
-                            mapaTemp.get(nombreKey).anioNacimiento = anioNacimiento;
-                            mapaTemp.get(nombreKey).anioMesCat = anioMesCat;
-                        }
-                        mapaTemp.get(nombreKey).pruebas.push({ prueba: pruebaFormateada, tiempo, ranking, puntosWA, fechaTorneo });
+                    if (primeraFila) {
+                        advertirSiEstructuraInesperada(`Nadadores (${genero}${esPrevio ? ", temporada anterior" : ""})`, row, 12);
+                        primeraFila = false;
                     }
+
+                    const rawPrueba = (row.c[idxPrueba] && row.c[idxPrueba].v !== null) ? row.c[idxPrueba].v : "";
+                    const pruebaFormateada = formatearNombrePrueba(rawPrueba);
+                    const ranking = (row.c[idxRank] && row.c[idxRank].v !== null) ? row.c[idxRank].v : "-";
+                    const tiempo = limpiarTiempo(row.c[idxTiempo]);
+                    const puntosWA = (row.c[idxPWA] && row.c[idxPWA].v !== null) ? parseFloat(row.c[idxPWA].v) || 0 : 0;
+                    const fechaTorneo = (row.c.length > idxFecha && row.c[idxFecha]) ? formatearFechaCelda(row.c[idxFecha]) : "";
+                    const liga = (row.c.length > idxLiga && row.c[idxLiga] && row.c[idxLiga].v !== null) ? String(row.c[idxLiga].v).trim() : "";
+                    const club = (row.c.length > idxClub && row.c[idxClub] && row.c[idxClub].v !== null) ? String(row.c[idxClub].v).trim() : "";
+                    const categoria = (row.c.length > idxCat && row.c[idxCat] && row.c[idxCat].v !== null) ? String(row.c[idxCat].v).trim() : "";
+                    const edad = (row.c.length > idxEdad && row.c[idxEdad] && row.c[idxEdad].v !== null) ? String(row.c[idxEdad].v).trim() : "";
+                    const celdaAnioNac = (row.c.length > idxAnioNac) ? row.c[idxAnioNac] : null;
+                    const anioMesCat = (celdaAnioNac && (celdaAnioNac.f || celdaAnioNac.v !== null)) ? String(celdaAnioNac.f || celdaAnioNac.v).trim() : "";
+                    const anioNacimiento = extraerAnioNacimiento(celdaAnioNac);
+
+                    if (!mapaTemp.has(nombreKey)) {
+                        mapaTemp.set(nombreKey, {
+                            key: nombreKey, nombre: nombreVisible, categoria, edad,
+                            anioMesCat, anioNacimiento, liga, club, pruebas: []
+                        });
+                    } else if (!mapaTemp.get(nombreKey).anioNacimiento && anioNacimiento) {
+                        mapaTemp.get(nombreKey).anioNacimiento = anioNacimiento;
+                        mapaTemp.get(nombreKey).anioMesCat = anioMesCat;
+                    }
+                    mapaTemp.get(nombreKey).pruebas.push({ prueba: pruebaFormateada, tiempo, ranking, puntosWA, fechaTorneo });
                 });
             }
 
             if (esPrevio) {
-                window[`nadadoresPrev_${genero}`] = mapaTemp;
+                datosPorGenero[genero].prev = mapaTemp;
                 if (genero === generoActual) nadadoresPrevMap = mapaTemp;
             } else {
-                window[`nadadores_${genero}`] = mapaTemp;
+                const listaOrdenada = Array.from(mapaTemp.values());
+                datosPorGenero[genero].actual = mapaTemp;
+                datosPorGenero[genero].lista = listaOrdenada;
                 if (genero === generoActual) {
                     nadadoresMap = mapaTemp;
+                    nadadoresLista = listaOrdenada;
                     activarInterfaz();
                 }
             }
         }
 
         function activarInterfaz() {
-            const inputElement = document.getElementById("buscadorNadador");
-            inputElement.disabled = false;
-            inputElement.placeholder = "Nombre del deportista...";
+            input.disabled = false;
+            input.placeholder = "Nombre del deportista...";
+        }
+
+        function ocultarPaneles() {
+            ["panelRendimiento", "panelPruebas", "panelMMIC", "panelVersatilidad",
+             "panelHistorial", "panelProgresion", "panelProyeccionLP"].forEach(id => {
+                document.getElementById(id).style.display = "none";
+            });
         }
 
         function cambiarGenero(nuevoGenero) {
@@ -1587,27 +1649,22 @@
             document.getElementById("btnFemenino").classList.toggle("active", nuevoGenero === "femenino");
             document.getElementById("btnMasculino").classList.toggle("active", nuevoGenero === "masculino");
 
-            document.getElementById("panelRendimiento").style.display = "none";
-            document.getElementById("panelPruebas").style.display = "none";
-            document.getElementById("panelMMIC").style.display = "none";
-            document.getElementById("panelVersatilidad").style.display = "none";
-            document.getElementById("panelHistorial").style.display = "none";
-            document.getElementById("panelProgresion").style.display = "none";
-            document.getElementById("panelProyeccionLP").style.display = "none";
-            document.getElementById("buscadorNadador").value = "";
-            document.getElementById("listaSugerencias").style.display = "none";
-            document.getElementById("inputWrapper").classList.remove("open");
+            ocultarPaneles();
+            input.value = "";
+            listaSugerencias.style.display = "none";
+            inputWrapper.classList.remove("open");
 
-            if (window[`nadadores_${nuevoGenero}`]) {
-                nadadoresMap = window[`nadadores_${nuevoGenero}`];
-                nadadoresPrevMap = window[`nadadoresPrev_${nuevoGenero}`] || new Map();
+            if (datosPorGenero[nuevoGenero].actual) {
+                nadadoresMap = datosPorGenero[nuevoGenero].actual;
+                nadadoresLista = datosPorGenero[nuevoGenero].lista;
+                nadadoresPrevMap = datosPorGenero[nuevoGenero].prev || new Map();
                 activarInterfaz();
             } else {
                 nadadoresMap = new Map();
+                nadadoresLista = [];
                 nadadoresPrevMap = new Map();
-                const inputElement = document.getElementById("buscadorNadador");
-                inputElement.disabled = true;
-                inputElement.placeholder = "Cargando datos...";
+                input.disabled = true;
+                input.placeholder = "Cargando datos...";
 
                 if (!promesasCargaGenero[nuevoGenero]) {
                     promesasCargaGenero[nuevoGenero] = cargarDatos(nuevoGenero).finally(() => {
@@ -1618,21 +1675,15 @@
         }
 
         // =====================================================================================
-        // BUSCADOR CON AUTOCOMPLETAR NORMALIZADO Y NAVEGACIÓN POR TECLADO
+        // BUSCADOR CON AUTOCOMPLETAR (pre-indexado + DocumentFragment)
         // =====================================================================================
-        const input = document.getElementById("buscadorNadador");
-        const listaSugerencias = document.getElementById("listaSugerencias");
-        const inputWrapper = document.getElementById("inputWrapper");
-        let sugerenciasVisibles = [];
-
         function mostrarLista(filtro) {
             listaSugerencias.innerHTML = "";
             indiceSugerenciaActiva = -1;
-            let filtroNorm = normalizarNombre(filtro);
-            let entradas = Array.from(nadadoresMap.values());
-            if (filtroNorm !== "") {
-                entradas = entradas.filter(n => n.key.includes(filtroNorm));
-            }
+            const filtroNorm = normalizarNombre(filtro);
+            const entradas = filtroNorm === ""
+                ? nadadoresLista
+                : nadadoresLista.filter(n => n.key.includes(filtroNorm));
 
             if (entradas.length === 0) {
                 sugerenciasVisibles = [];
@@ -1643,24 +1694,26 @@
 
             const LIMITE_SUGERENCIAS = 100;
             sugerenciasVisibles = entradas.slice(0, LIMITE_SUGERENCIAS);
+            const frag = document.createDocumentFragment();
             sugerenciasVisibles.forEach((nadador, idx) => {
                 const itemDiv = document.createElement("div");
                 itemDiv.textContent = nadador.nombre;
-                itemDiv.dataset.idx = idx;
-                itemDiv.addEventListener("click", function(e) {
+                itemDiv.dataset.idx = String(idx);
+                itemDiv.addEventListener("click", (e) => {
                     e.stopPropagation();
                     seleccionarNadador(nadador);
                 });
-                listaSugerencias.appendChild(itemDiv);
+                frag.appendChild(itemDiv);
             });
 
             if (entradas.length > LIMITE_SUGERENCIAS) {
                 const avisoDiv = document.createElement("div");
                 avisoDiv.textContent = `... y ${entradas.length - LIMITE_SUGERENCIAS} más. Sigue escribiendo para acotar la búsqueda.`;
                 avisoDiv.style.cssText = "cursor: default; font-style: italic; font-weight: normal; color: #888; text-align: center;";
-                listaSugerencias.appendChild(avisoDiv);
+                frag.appendChild(avisoDiv);
             }
 
+            listaSugerencias.appendChild(frag);
             listaSugerencias.style.display = "block";
             inputWrapper.classList.add("open");
         }
@@ -1674,67 +1727,26 @@
             });
         }
 
-        input.addEventListener("click", function(e) {
-            e.stopPropagation();
-            if (input.disabled) return;
-            mostrarLista(this.value.trim());
-        });
-
-        input.addEventListener("keydown", function(e) {
-            if (listaSugerencias.style.display !== "block" || sugerenciasVisibles.length === 0) return;
-            if (e.key === "ArrowDown") {
-                e.preventDefault();
-                indiceSugerenciaActiva = (indiceSugerenciaActiva + 1) % sugerenciasVisibles.length;
-                actualizarResaltadoSugerencia();
-            } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                indiceSugerenciaActiva = (indiceSugerenciaActiva - 1 + sugerenciasVisibles.length) % sugerenciasVisibles.length;
-                actualizarResaltadoSugerencia();
-            } else if (e.key === "Enter") {
-                e.preventDefault();
-                let elegido = indiceSugerenciaActiva >= 0 ? sugerenciasVisibles[indiceSugerenciaActiva] : sugerenciasVisibles[0];
-                if (elegido) seleccionarNadador(elegido);
-            } else if (e.key === "Escape") {
-                listaSugerencias.style.display = "none";
-                inputWrapper.classList.remove("open");
-            }
-        });
-
-        let debounceBusquedaTimeoutId = null;
-        input.addEventListener("input", function() {
-            const valor = this.value.trim();
-            document.getElementById("panelRendimiento").style.display = "none";
-            document.getElementById("panelPruebas").style.display = "none";
-            document.getElementById("panelMMIC").style.display = "none";
-            document.getElementById("panelVersatilidad").style.display = "none";
-            document.getElementById("panelHistorial").style.display = "none";
-            document.getElementById("panelProgresion").style.display = "none";
-            document.getElementById("panelProyeccionLP").style.display = "none";
-
-            clearTimeout(debounceBusquedaTimeoutId);
-            debounceBusquedaTimeoutId = setTimeout(() => mostrarLista(valor), 150);
-        });
-
-        function togglePanel(panelId, iconId, obtenerChart) {
+        function togglePanel(panelId, iconId, onOpenCallback) {
             const panel = document.getElementById(panelId);
             const icon = document.getElementById(iconId);
             panel.classList.toggle("open");
-            icon.textContent = panel.classList.contains("open") ? "-" : "+";
+            const abierto = panel.classList.contains("open");
+            icon.textContent = abierto ? "-" : "+";
 
-            if (panel.classList.contains("open") && typeof obtenerChart === "function") {
-                const chart = obtenerChart();
-                if (chart) setTimeout(() => chart.resize(), 50);
+            if (abierto && typeof onOpenCallback === "function") {
+                onOpenCallback();
             }
         }
 
         // =====================================================================================
-        // VERSATILIDAD (RADAR)
+        // VERSATILIDAD (RADAR — render diferido cuando el panel se abre)
         // =====================================================================================
         function calcularMaxPuntosPorEstilo(pruebas) {
             let maxLibre = 0, maxEspalda = 0, maxPecho = 0, maxMariposa = 0, maxCombinado = 0;
             pruebas.forEach(p => {
-                let nombrePrueba = p.prueba.toUpperCase();
-                let puntos = p.puntosWA;
+                const nombrePrueba = p.prueba.toUpperCase();
+                const puntos = p.puntosWA;
                 if (nombrePrueba.endsWith("L") && puntos > maxLibre) maxLibre = puntos;
                 else if (nombrePrueba.endsWith("E") && puntos > maxEspalda) maxEspalda = puntos;
                 else if (nombrePrueba.endsWith("P") && puntos > maxPecho) maxPecho = puntos;
@@ -1744,17 +1756,28 @@
             return [maxLibre, maxEspalda, maxPecho, maxMariposa, maxCombinado];
         }
 
+        function renderizarVersatilidadSiAplica() {
+            if (!nadadorActualCache) return;
+            if (!versatilidadDirty) {
+                if (myChart) setTimeout(() => myChart.resize(), 50);
+                return;
+            }
+            versatilidadDirty = false;
+            updateChart(calcularMaxPuntosPorEstilo(nadadorActualCache.pruebas));
+        }
+
         function updateChart(puntosEstilos) {
-            const ctx = document.getElementById('specialtyChart').getContext('2d');
+            if (typeof Chart === "undefined") return;
+            const ctx = document.getElementById("specialtyChart").getContext("2d");
             if (myChart) myChart.destroy();
             myChart = new Chart(ctx, {
-                type: 'radar',
+                type: "radar",
                 data: {
-                    labels: ['LIBRE', 'ESPALDA', 'PECHO', 'MARIPOSA', 'COMBINADO'],
+                    labels: ["LIBRE", "ESPALDA", "PECHO", "MARIPOSA", "COMBINADO"],
                     datasets: [{
                         data: puntosEstilos,
-                        backgroundColor: 'rgba(146, 197, 252, 0.4)',
-                        borderColor: '#001f3f',
+                        backgroundColor: "rgba(146, 197, 252, 0.4)",
+                        borderColor: "#001f3f",
                         borderWidth: 3,
                         pointRadius: 4,
                         fill: true
@@ -1766,7 +1789,7 @@
                         r: {
                             min: 0,
                             ticks: { display: false },
-                            pointLabels: { font: { size: 12, weight: 'bold' } }
+                            pointLabels: { font: { size: 12, weight: "bold" } }
                         }
                     },
                     plugins: { legend: { display: false } }
@@ -1775,7 +1798,7 @@
         }
 
         // =====================================================================================
-        // PANEL DE MARCAS MÍNIMAS (con Lazy Loading por torneo)
+        // PANEL DE MARCAS MÍNIMAS (SOLO TIEMPOS CON FECHA VÁLIDA)
         // =====================================================================================
         async function procesarPanelMMIC(datosNadador) {
             const miToken = tokenSeleccionActual;
@@ -1786,12 +1809,12 @@
             const torneoInfo = listaTorneosIndice[selectedIdx];
 
             if (torneoInfo) {
-                let estadoTorneo = obtenerEstadoFechaTorneo(torneoInfo.fechaTorneo);
-                let estadoPeriodo = obtenerEstadoPeriodoClasificacion(torneoInfo.fechaInicio, torneoInfo.fechaCierre);
-                document.getElementById("lineaSedeAnio").innerHTML = `Sede/Año: ${escapeHtml(torneoInfo.sedeAnio) || "-"}`;
-                document.getElementById("lineaFechaTorneo").innerHTML = `Fecha del Torneo: ${escapeHtml(torneoInfo.fechaTorneo) || "-"}${estadoTorneo}`;
-                document.getElementById("lineaPeriodoClasificacion").innerHTML = `Periodo de Clasificación: ${escapeHtml(torneoInfo.fechaInicio)} al ${escapeHtml(torneoInfo.fechaCierre)}${estadoPeriodo}`;
-                document.getElementById("lineaCategoriasConvocadas").innerHTML = `Categorías Convocadas: ${escapeHtml(torneoInfo.categoriasConvocadas) || "-"}`;
+                const estadoTorneo = obtenerEstadoFechaTorneo(torneoInfo.fechaTorneo);
+                const estadoPeriodo = obtenerEstadoPeriodoClasificacion(torneoInfo.fechaInicio, torneoInfo.fechaCierre);
+                document.getElementById("lineaSedeAnio").textContent = `Sede/Año: ${torneoInfo.sedeAnio || "-"}`;
+                document.getElementById("lineaFechaTorneo").textContent = `Fecha del Torneo: ${torneoInfo.fechaTorneo || "-"}${estadoTorneo}`;
+                document.getElementById("lineaPeriodoClasificacion").textContent = `Periodo de Clasificación: ${torneoInfo.fechaInicio} al ${torneoInfo.fechaCierre}${estadoPeriodo}`;
+                document.getElementById("lineaCategoriasConvocadas").textContent = `Categorías Convocadas: ${torneoInfo.categoriasConvocadas || "-"}`;
             }
 
             const tbody = document.getElementById("tablaMMICBody");
@@ -1805,47 +1828,44 @@
             cargandoEl.style.display = "block";
             document.getElementById("panelMMIC").style.display = "block";
 
-            // Carga en paralelo: la tabla del torneo seleccionado (lazy) + historial mensual
             const [mmicMap, mesesHistorialWindow] = await Promise.all([
                 obtenerTablaMinimasTorneo(selectedIdx),
                 asegurarHistorialCargado(generoActual)
             ]);
 
-            let selectedIdxAhora = selectTorneo.value !== "" ? parseInt(selectTorneo.value, 10) : 0;
+            const selectedIdxAhora = selectTorneo.value !== "" ? parseInt(selectTorneo.value, 10) : 0;
             if (miToken !== tokenSeleccionActual || selectedIdxAhora !== selectedIdx) return;
 
             cargandoEl.style.display = "none";
 
             const generoMMIC = generoActual === "femenino" ? "DAMAS" : "VARONES";
-            let catNadador = normalizarNombre(datosNadador.categoria || "");
-            let edadNumNadador = String(datosNadador.edad || "").trim().replace(/\D/g, "");
-            let nombreKeyNadador = normalizarNombre(datosNadador.nombre);
-            let datosPrevNadador = nadadoresPrevMap.get(nombreKeyNadador) || null;
-            let anioNacNadador = datosNadador.anioNacimiento || (datosPrevNadador ? datosPrevNadador.anioNacimiento : null);
+            const catNadador = normalizarNombre(datosNadador.categoria || "");
+            const edadNumNadador = String(datosNadador.edad || "").trim().replace(/\D/g, "");
+            const nombreKeyNadador = normalizarNombre(datosNadador.nombre);
+            const datosPrevNadador = nadadoresPrevMap.get(nombreKeyNadador) || null;
+            const anioNacNadador = datosNadador.anioNacimiento || (datosPrevNadador ? datosPrevNadador.anioNacimiento : null);
 
-            let fechaInicioMMIC = torneoInfo ? torneoInfo.fechaInicio : "";
-            let fechaCierreMMIC = torneoInfo ? torneoInfo.fechaCierre : "";
-            let tsFechaInicioMMIC = parsearFechaToTimestamp(fechaInicioMMIC);
-            let tsFechaCierreMMIC = parsearFechaToTimestamp(fechaCierreMMIC);
+            const fechaInicioMMIC = torneoInfo ? torneoInfo.fechaInicio : "";
+            const fechaCierreMMIC = torneoInfo ? torneoInfo.fechaCierre : "";
+            const tsFechaInicioMMIC = parsearFechaToTimestamp(fechaInicioMMIC);
+            const tsFechaCierreMMIC = parsearFechaToTimestamp(fechaCierreMMIC);
 
-            // 1. Cruce prioritario por Año Cat. (evita desfases entre temporadas al congelar Categorias!E1)
-            //    Los nacidos en el año de Mayores o antes se agrupan al piso de Mayores (21 Y MÁS).
+            // 1. Cruce prioritario por Año Cat. (con tope en Mayores)
             let mmicRecord = null;
             let cruzadoPorAnio = false;
             if (mmicMap) {
                 if (anioNacNadador && mmicMap.anioMayores && isFinite(mmicMap.anioMayores[generoMMIC])) {
-                    let pisoMayores = mmicMap.anioMayores[generoMMIC];
-                    let anioClave = anioNacNadador <= pisoMayores ? pisoMayores : anioNacNadador;
-                    let keyAnio = `${generoMMIC}_ANIO_${anioClave}`;
+                    const pisoMayores = mmicMap.anioMayores[generoMMIC];
+                    const anioClave = anioNacNadador <= pisoMayores ? pisoMayores : anioNacNadador;
+                    const keyAnio = `${generoMMIC}_ANIO_${anioClave}`;
                     if (mmicMap.has(keyAnio)) {
                         mmicRecord = mmicMap.get(keyAnio);
                         cruzadoPorAnio = true;
                     }
                 }
-                // 2. Respaldo por Categoría + Edad si faltara Año Cat. en la hoja o en el nadador
                 if (!mmicRecord) {
-                    let keyExact = `${generoMMIC}_${catNadador}_${edadNumNadador}`;
-                    let keyCat = `${generoMMIC}_${catNadador}`;
+                    const keyExact = `${generoMMIC}_${catNadador}_${edadNumNadador}`;
+                    const keyCat = `${generoMMIC}_${catNadador}`;
                     if (mmicMap.has(keyExact)) mmicRecord = mmicMap.get(keyExact);
                     else if (mmicMap.has(keyCat)) mmicRecord = mmicMap.get(keyCat);
                 }
@@ -1854,7 +1874,7 @@
             const lineaCatTorneoEl = document.getElementById("lineaCategoriaTorneoNadador");
             if (lineaCatTorneoEl) {
                 if (mmicRecord) {
-                    let sufijoAnio = cruzadoPorAnio && anioNacNadador ? ` · Nacido en ${anioNacNadador}` : "";
+                    const sufijoAnio = cruzadoPorAnio && anioNacNadador ? ` · Nacido en ${anioNacNadador}` : "";
                     lineaCatTorneoEl.textContent = `Categoría evaluada en este torneo: ${mmicRecord.categoriaVisible} (${mmicRecord.edadTexto})${sufijoAnio}`;
                     lineaCatTorneoEl.style.display = "block";
                 } else {
@@ -1871,68 +1891,50 @@
             advertenciaEl.style.display = "none";
             contenedorTabla.style.display = "block";
 
-            // Unir marcas de temporada actual (id) y temporada anterior (prevId)
-            let pruebasRankingExactas = [
+            const pruebasRankingExactas = [
                 ...(datosNadador.pruebas || []),
                 ...(datosPrevNadador && datosPrevNadador.pruebas ? datosPrevNadador.pruebas : [])
             ];
 
-            // Comparador inteligente: prefiere menor tiempo; en empate (<= 0.005s),
-            // prefiere siempre el registro que sí tenga fecha y sea exacta (no aproximada).
             function esMejorCandidato(nuevo, actual) {
                 if (!actual) return true;
                 const diff = nuevo.segundos - actual.segundos;
                 if (diff < -0.005) return true;
                 if (diff > 0.005) return false;
-                const score = (c) => (c.fecha && c.fecha !== "-" ? (c.aproximado ? 1 : 2) : 0);
-                return score(nuevo) > score(actual);
+                return nuevo.tsFecha > actual.tsFecha;
             }
 
-            let filasAnalisis = [];
+            const filasAnalisis = [];
 
             listaPruebas17.forEach(prueba => {
-                let mmicPruebaObj = mmicRecord.pruebas[prueba];
+                const mmicPruebaObj = mmicRecord.pruebas[prueba];
                 if (!mmicPruebaObj) return;
 
-                let mmicSec = mmicPruebaObj.segundos;
+                const mmicSec = mmicPruebaObj.segundos;
                 let bestTimePeriodo = null;
                 let bestTimeFuera = null;
-                let bestTimeSinFecha = null;
 
-                // A) Recorrer primero hojas mensuales (tienen fecha exacta de SORT o al menos mes/año)
+                // A) Hojas mensuales: SOLO tiempos que tengan fecha exacta válida
                 mesesHistorialWindow.forEach(mObj => {
-                    let key = `${mObj.mesIndex}_${mObj.tipo}_${generoActual}`;
-                    let mapaMes = cacheHojasHistorial[key];
-                    let datosDelMes = mapaMes ? mapaMes.get(nombreKeyNadador) : null;
-                    let entradaMes = datosDelMes ? datosDelMes[prueba] : null;
-                    if (!entradaMes || !entradaMes.tiempo) return;
+                    const key = `${mObj.mesIndex}_${mObj.tipo}_${generoActual}`;
+                    const mapaMes = cacheHojasHistorial[key];
+                    const datosDelMes = mapaMes ? mapaMes.get(nombreKeyNadador) : null;
+                    const entradaMes = datosDelMes ? datosDelMes[prueba] : null;
+                    if (!entradaMes || !entradaMes.tiempo || !entradaMes.fecha) return;
 
-                    let sTime = tiempoASegundos(entradaMes.tiempo);
-                    if (sTime === null || sTime <= 0) return;
+                    const sTime = tiempoASegundos(entradaMes.tiempo);
+                    const tsFechaExacta = parsearFechaToTimestamp(entradaMes.fecha);
+                    if (sTime === null || sTime <= 0 || tsFechaExacta <= 0) return;
 
-                    let tsFechaExacta = entradaMes.fecha ? parsearFechaToTimestamp(entradaMes.fecha) : 0;
-                    let usaFechaExacta = tsFechaExacta > 0;
-
-                    let tsInicioRango, tsFinRango, fechaMostrada;
-                    if (usaFechaExacta) {
-                        tsInicioRango = tsFechaExacta;
-                        tsFinRango = tsFechaExacta;
-                        fechaMostrada = entradaMes.fecha;
-                    } else {
-                        tsInicioRango = new Date(mObj.year, mObj.mesIndex, 1).getTime();
-                        tsFinRango = new Date(mObj.year, mObj.mesIndex + 1, 0, 23, 59, 59).getTime();
-                        fechaMostrada = mObj.label;
-                    }
-
-                    let candidato = {
+                    const candidato = {
                         tiempo: entradaMes.tiempo,
-                        fecha: fechaMostrada,
-                        segundos: sTime,
-                        aproximado: !usaFechaExacta
+                        fecha: entradaMes.fecha,
+                        tsFecha: tsFechaExacta,
+                        segundos: sTime
                     };
 
-                    let dentroPeriodo = tsFechaInicioMMIC === 0 ||
-                        (tsFinRango >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsInicioRango <= tsFechaCierreMMIC));
+                    const dentroPeriodo = tsFechaInicioMMIC === 0 ||
+                        (tsFechaExacta >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsFechaExacta <= tsFechaCierreMMIC));
 
                     if (dentroPeriodo) {
                         if (esMejorCandidato(candidato, bestTimePeriodo)) bestTimePeriodo = candidato;
@@ -1941,27 +1943,21 @@
                     }
                 });
 
-                // B) Recorrer hojas de ranking anual (actual + anterior)
+                // B) Hojas de ranking anual (actual + anterior): SOLO tiempos con fecha válida
                 pruebasRankingExactas.forEach(p => {
-                    if (p.prueba !== prueba) return;
-                    let sTime = tiempoASegundos(p.tiempo);
-                    if (sTime === null || sTime <= 0) return;
+                    if (p.prueba !== prueba || !p.fechaTorneo) return;
+                    const sTime = tiempoASegundos(p.tiempo);
+                    const tsFechaMarca = parsearFechaToTimestamp(p.fechaTorneo);
+                    if (sTime === null || sTime <= 0 || tsFechaMarca <= 0) return;
 
-                    let tsFechaMarca = p.fechaTorneo ? parsearFechaToTimestamp(p.fechaTorneo) : 0;
-                    let candidato = {
+                    const candidato = {
                         tiempo: p.tiempo,
-                        fecha: tsFechaMarca > 0 ? p.fechaTorneo : "",
-                        segundos: sTime,
-                        aproximado: false
+                        fecha: p.fechaTorneo,
+                        tsFecha: tsFechaMarca,
+                        segundos: sTime
                     };
 
-                    if (tsFechaMarca === 0) {
-                        // Sin fecha en Filteru: no pisar una marca mensual con fecha ni clasificarla erróneamente
-                        if (esMejorCandidato(candidato, bestTimeSinFecha)) bestTimeSinFecha = candidato;
-                        return;
-                    }
-
-                    let dentroPeriodo = tsFechaInicioMMIC === 0 ||
+                    const dentroPeriodo = tsFechaInicioMMIC === 0 ||
                         (tsFechaMarca >= tsFechaInicioMMIC && (tsFechaCierreMMIC === 0 || tsFechaMarca <= tsFechaCierreMMIC));
 
                     if (dentroPeriodo) {
@@ -1971,38 +1967,25 @@
                     }
                 });
 
+                // Si no existe ningún tiempo con fecha válida para esta prueba, se omite el tiempo
+                // y queda como "Sin Tiempo" (nunca se muestran marcas sin fecha).
                 let swimmerTimeStr = "-";
                 let swimmerFecha = "-";
-                let swimmerSec = null;
-                let estadoCumple = "";
+                let estadoCumple = "sin_tiempo";
                 let porcentajeAproximacion = 0;
 
                 if (bestTimePeriodo) {
                     swimmerTimeStr = bestTimePeriodo.tiempo;
-                    swimmerFecha = bestTimePeriodo.fecha
-                        ? (bestTimePeriodo.aproximado ? `~${bestTimePeriodo.fecha}` : bestTimePeriodo.fecha)
-                        : "-";
-                    swimmerSec = bestTimePeriodo.segundos;
-                    porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
-                    estadoCumple = (swimmerSec <= mmicSec) ? "cumple_periodo" : "no_cumple_periodo";
+                    swimmerFecha = bestTimePeriodo.fecha;
+                    porcentajeAproximacion = (bestTimePeriodo.segundos > 0 && mmicSec > 0)
+                        ? (mmicSec / bestTimePeriodo.segundos) * 100 : 0;
+                    estadoCumple = (bestTimePeriodo.segundos <= mmicSec) ? "cumple_periodo" : "no_cumple_periodo";
                 } else if (bestTimeFuera) {
                     swimmerTimeStr = bestTimeFuera.tiempo;
-                    swimmerFecha = bestTimeFuera.fecha
-                        ? (bestTimeFuera.aproximado ? `~${bestTimeFuera.fecha}` : bestTimeFuera.fecha)
-                        : "-";
-                    swimmerSec = bestTimeFuera.segundos;
-                    porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
-                    estadoCumple = (swimmerSec <= mmicSec) ? "cumple_antes" : "no_cumple_antes";
-                } else if (bestTimeSinFecha) {
-                    swimmerTimeStr = bestTimeSinFecha.tiempo;
-                    swimmerFecha = "-";
-                    swimmerSec = bestTimeSinFecha.segundos;
-                    porcentajeAproximacion = (swimmerSec > 0 && mmicSec > 0) ? (mmicSec / swimmerSec) * 100 : 0;
-                    estadoCumple = (tsFechaInicioMMIC === 0 && swimmerSec <= mmicSec)
-                        ? "cumple_periodo"
-                        : (swimmerSec <= mmicSec ? "cumple_antes" : "no_cumple_antes");
-                } else {
-                    estadoCumple = "sin_tiempo";
+                    swimmerFecha = bestTimeFuera.fecha;
+                    porcentajeAproximacion = (bestTimeFuera.segundos > 0 && mmicSec > 0)
+                        ? (mmicSec / bestTimeFuera.segundos) * 100 : 0;
+                    estadoCumple = (bestTimeFuera.segundos <= mmicSec) ? "cumple_antes" : "no_cumple_antes";
                 }
 
                 filasAnalisis.push({
@@ -2017,13 +2000,8 @@
 
             filasAnalisis.sort((a, b) => b.porcentajeAproximacion - a.porcentajeAproximacion);
 
-            const notaAprox = document.getElementById("notaFechaAproximada");
-            if (notaAprox) {
-                let hayAlgunaAproximada = filasAnalisis.some(item => item.swimmerFecha && item.swimmerFecha.startsWith("~"));
-                notaAprox.style.display = hayAlgunaAproximada ? "block" : "none";
-            }
-
             let contadorCumple = 0;
+            const frag = document.createDocumentFragment();
             filasAnalisis.forEach(item => {
                 let textoCumpleEval = "";
                 let bgColor = "#fefce8";
@@ -2043,44 +2021,37 @@
                     bgColor = "#f8d7da";
                 }
 
-                let tr = document.createElement("tr");
+                const tr = document.createElement("tr");
                 tr.style.backgroundColor = bgColor;
-                tr.innerHTML = `
-                    <td><b>${escapeHtml(item.prueba)}</b></td>
-                    <td>${escapeHtml(item.swimmerTimeStr)}</td>
-                    <td>${escapeHtml(item.mmicTimeStr)}</td>
-                    <td>${escapeHtml(item.swimmerFecha)}</td>
-                    <td><b>${item.porcentajeAproximacion > 0 ? item.porcentajeAproximacion.toFixed(2) + '%' : "-"}</b></td>
-                    <td><b>${textoCumpleEval}</b></td>
-                `;
-                tbody.appendChild(tr);
+                tr.appendChild(crearCelda(item.prueba, { bold: true }));
+                tr.appendChild(crearCelda(item.swimmerTimeStr));
+                tr.appendChild(crearCelda(item.mmicTimeStr));
+                tr.appendChild(crearCelda(item.swimmerFecha));
+                tr.appendChild(crearCelda(item.porcentajeAproximacion > 0 ? `${item.porcentajeAproximacion.toFixed(2)}%` : "-", { bold: true }));
+                tr.appendChild(crearCelda(textoCumpleEval, { bold: true }));
+                frag.appendChild(tr);
             });
+            tbody.appendChild(frag);
         }
 
         // =====================================================================================
-        // HISTORIAL MENSUAL (12 MESES) SIN CONTAMINACIÓN DE CACHÉ
+        // HISTORIAL MENSUAL (12 MESES) CON DEDUPLICACIÓN POR GÉNERO
         // =====================================================================================
         function obtenerHojaHistorialMes(mesIndex, tipo, genero) {
-            let key = `${mesIndex}_${tipo}_${genero}`;
+            const key = `${mesIndex}_${tipo}_${genero}`;
             if (cacheHojasHistorial[key]) return Promise.resolve(cacheHojasHistorial[key]);
             if (promesasHojasHistorialEnCurso[key]) return promesasHojasHistorialEnCurso[key];
 
-            let sheetId = (dbMeses[mesIndex] && dbMeses[mesIndex][tipo]) ? dbMeses[mesIndex][tipo][genero] : null;
-            if (!sheetId) {
+            const sheetId = (dbMeses[mesIndex] && dbMeses[mesIndex][tipo]) ? dbMeses[mesIndex][tipo][genero] : null;
+            const url = construirUrlGViz(sheetId, "SORT", "A1:I");
+            if (!url) {
                 cacheHojasHistorial[key] = new Map();
                 return Promise.resolve(cacheHojasHistorial[key]);
             }
 
-            // Leer A1:I (incluye encabezados y evita columnas auxiliares K:N)
-            let url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=SORT&range=A1:I`;
-            let promesa = cargarJSONP(url).then((json) => {
+            const promesa = cargarGViz(url).then((json) => {
                 delete promesasHojasHistorialEnCurso[key];
-                if (!json) {
-                    console.warn(`No se pudo cargar la hoja de historial del mes (${key}).`);
-                    cacheHojasHistorial[key] = new Map();
-                    return cacheHojasHistorial[key];
-                }
-                let mapaMes = parsearHojaHistorialMensual(json, genero);
+                const mapaMes = json ? parsearHojaHistorialMensual(json, genero) : new Map();
                 cacheHojasHistorial[key] = mapaMes;
                 return mapaMes;
             });
@@ -2089,7 +2060,7 @@
         }
 
         function parsearHojaHistorialMensual(json, genero) {
-            let mapaPorNadador = new Map();
+            const mapaPorNadador = new Map();
             if (!json || !json.table || !json.table.rows) return mapaPorNadador;
 
             const buscarCol = crearBuscadorColumnas(json);
@@ -2098,21 +2069,19 @@
             const idxTiempo = buscarCol(["TIEMPO", "MARCA"], 4);
             const idxFecha = buscarCol(["FECHA TORNEO", "FECHA"], 6);
 
-            let mapaGenero = window[`nadadores_${genero}`] || nadadoresMap;
-            let mapaPrevGenero = window[`nadadoresPrev_${genero}`] || nadadoresPrevMap;
-            let nombresConocidos = new Set([
+            const mapaGenero = datosPorGenero[genero].actual || nadadoresMap;
+            const mapaPrevGenero = datosPorGenero[genero].prev || nadadoresPrevMap;
+            const nombresConocidos = new Set([
                 ...Array.from(mapaGenero.keys()),
                 ...Array.from(mapaPrevGenero.keys())
             ]);
 
             json.table.rows.forEach(row => {
                 if (!row.c) return;
-
-                // Lectura directa por columnas de SORT (más rápida y sin colisiones con columnas auxiliares)
-                let cellNombre = row.c[idxNadador];
-                let cellPrueba = row.c[idxPrueba];
-                let cellTiempo = row.c[idxTiempo];
-                let cellFecha = row.c[idxFecha];
+                const cellNombre = row.c[idxNadador];
+                const cellPrueba = row.c[idxPrueba];
+                const cellTiempo = row.c[idxTiempo];
+                const cellFecha = row.c[idxFecha];
 
                 let nombreDetectado = (cellNombre && cellNombre.v !== null && cellNombre.v !== undefined)
                     ? normalizarNombre(cellNombre.v) : "";
@@ -2122,49 +2091,48 @@
                     ? formatearNombrePrueba(String(cellPrueba.v).trim()) : "";
                 let tiempoLimpio = limpiarTiempo(cellTiempo);
 
-                // Respaldo heurístico solo si alguna hoja histórica antigua tuviera las columnas movidas
-                if (!listaPruebas17.includes(pruebaDetectada) || !tiempoLimpio) {
+                if (!setPruebas17.has(pruebaDetectada) || !tiempoLimpio) {
                     let nombreAlt = "", pruebaAlt = "", tiempoAlt = null;
                     for (let cIdx = 0; cIdx < Math.min(row.c.length, 9); cIdx++) {
-                        let cell = row.c[cIdx];
+                        const cell = row.c[cIdx];
                         if (!cell || cell.v === null || cell.v === undefined) continue;
-                        let valStr = String(cell.v).trim();
-                        let valNorm = normalizarNombre(valStr);
-                        let fmtStr = cell.f ? String(cell.f).trim() : valStr;
+                        const valStr = String(cell.v).trim();
+                        const valNorm = normalizarNombre(valStr);
+                        const fmtStr = cell.f ? String(cell.f).trim() : valStr;
 
                         if (nombresConocidos.has(valNorm)) nombreAlt = valNorm;
-                        let fmtP = formatearNombrePrueba(valStr);
-                        if (listaPruebas17.includes(fmtP)) pruebaAlt = fmtP;
+                        const fmtP = formatearNombrePrueba(valStr);
+                        if (setPruebas17.has(fmtP)) pruebaAlt = fmtP;
 
                         if (cIdx !== idxFecha) {
-                            let tieneLetras = /[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(fmtStr);
+                            const tieneLetras = /[a-zA-ZáéíóúÁÉÍÓÚñÑ]/.test(fmtStr);
                             if ((fmtStr.includes(":") || fmtStr.includes(".")) && !tieneLetras && !/^\d{4}-\d{2}-\d{2}$/.test(fmtStr)) {
-                                if (!nombresConocidos.has(valNorm) && !listaPruebas17.includes(fmtP)) {
+                                if (!nombresConocidos.has(valNorm) && !setPruebas17.has(fmtP)) {
                                     tiempoAlt = cell;
                                 }
                             }
                         }
                     }
-                    if (!listaPruebas17.includes(pruebaDetectada) && pruebaAlt) pruebaDetectada = pruebaAlt;
+                    if (!setPruebas17.has(pruebaDetectada) && pruebaAlt) pruebaDetectada = pruebaAlt;
                     if (!tiempoLimpio && tiempoAlt) tiempoLimpio = limpiarTiempo(tiempoAlt);
                     if (!nombresConocidos.has(nombreDetectado) && nombreAlt) nombreDetectado = nombreAlt;
                 }
 
-                if (!nombreDetectado || !listaPruebas17.includes(pruebaDetectada) || !tiempoLimpio) return;
+                if (!nombreDetectado || !setPruebas17.has(pruebaDetectada) || !tiempoLimpio) return;
 
-                let fechaDetectada = formatearFechaCelda(cellFecha);
+                const fechaDetectada = formatearFechaCelda(cellFecha);
 
                 if (!mapaPorNadador.has(nombreDetectado)) mapaPorNadador.set(nombreDetectado, {});
-                let registroNadador = mapaPorNadador.get(nombreDetectado);
-                let existente = registroNadador[pruebaDetectada];
+                const registroNadador = mapaPorNadador.get(nombreDetectado);
+                const existente = registroNadador[pruebaDetectada];
 
                 if (!existente) {
                     registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada };
                 } else {
-                    let sNuevo = tiempoASegundos(tiempoLimpio);
-                    let sExistente = tiempoASegundos(existente.tiempo);
-                    let esMasRapido = sNuevo !== null && (sExistente === null || sNuevo < sExistente - 0.005);
-                    let empateConMejorFecha = sNuevo !== null && sExistente !== null && Math.abs(sNuevo - sExistente) <= 0.005 && !existente.fecha && !!fechaDetectada;
+                    const sNuevo = tiempoASegundos(tiempoLimpio);
+                    const sExistente = tiempoASegundos(existente.tiempo);
+                    const esMasRapido = sNuevo !== null && (sExistente === null || sNuevo < sExistente - 0.005);
+                    const empateConMejorFecha = sNuevo !== null && sExistente !== null && Math.abs(sNuevo - sExistente) <= 0.005 && !existente.fecha && !!fechaDetectada;
                     if (esMasRapido || empateConMejorFecha) {
                         registroNadador[pruebaDetectada] = { tiempo: tiempoLimpio, fecha: fechaDetectada || existente.fecha };
                     }
@@ -2175,33 +2143,39 @@
         }
 
         function construirVentanaMesesHistorial() {
-            let hoy = new Date();
-            let anioBase = anioBaseConfig || hoy.getFullYear();
-            let mesBase = hoy.getMonth();
+            const hoy = new Date();
+            const anioBase = anioBaseConfig || hoy.getFullYear();
+            const mesBase = hoy.getMonth();
+            const nombresCortos = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
 
-            let meses = [];
+            const meses = [];
             for (let i = 12; i >= 0; i--) {
-                let d = new Date(anioBase, mesBase - i, 1);
-                let mIndex = d.getMonth();
-                let year = d.getFullYear();
-                let tipo = (year === anioBase) ? 'actual' : 'anterior';
-                let mesNombreCorto = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"][mIndex];
-                meses.push({ mesIndex: mIndex, mesNombre: mesNombreCorto, year, tipo, label: `${mesNombreCorto} ${year}` });
+                const d = new Date(anioBase, mesBase - i, 1);
+                const mIndex = d.getMonth();
+                const year = d.getFullYear();
+                const tipo = (year === anioBase) ? "actual" : "anterior";
+                const mesNombre = nombresCortos[mIndex];
+                meses.push({ mesIndex: mIndex, mesNombre, year, tipo, label: `${mesNombre} ${year}` });
             }
             return meses;
         }
 
         function asegurarHistorialCargado(genero) {
-            let meses = construirVentanaMesesHistorial();
-            return conConcurrenciaLimitada(meses, 4, (mObj) => {
-                return obtenerHojaHistorialMes(mObj.mesIndex, mObj.tipo, genero);
-            }).then(() => meses);
+            if (!promesasHistorialGenero[genero]) {
+                const meses = construirVentanaMesesHistorial();
+                promesasHistorialGenero[genero] = conConcurrenciaLimitada(meses, 6, (mObj) => {
+                    return obtenerHojaHistorialMes(mObj.mesIndex, mObj.tipo, genero);
+                }).then(() => meses).catch((err) => {
+                    delete promesasHistorialGenero[genero];
+                    throw err;
+                });
+            }
+            return promesasHistorialGenero[genero];
         }
 
         function cargarHistorial12MesesNadador(nombreNadador) {
             const miToken = tokenSeleccionActual;
-            let mesesHistorial = construirVentanaMesesHistorial();
-            let nombreKey = normalizarNombre(nombreNadador);
+            const nombreKey = normalizarNombre(nombreNadador);
 
             const panelHist = document.getElementById("panelHistorial");
             const cargandoHist = document.getElementById("cargandoHistorial");
@@ -2210,16 +2184,15 @@
             cargandoHist.style.display = "block";
             tablaHist.innerHTML = "";
 
-            return conConcurrenciaLimitada(mesesHistorial, 4, (mObj) => {
-                return obtenerHojaHistorialMes(mObj.mesIndex, mObj.tipo, generoActual);
-            }).then((mapasPorMes) => {
+            return asegurarHistorialCargado(generoActual).then((mesesHistorial) => {
                 if (miToken !== tokenSeleccionActual) return;
                 cargandoHist.style.display = "none";
 
-                let resultadosMeses = {};
-                mapasPorMes.forEach((mapaMes, idx) => {
-                    let datosDelMesRaw = (mapaMes && mapaMes.get(nombreKey)) || {};
-                    let soloTiempos = {};
+                const resultadosMeses = {};
+                mesesHistorial.forEach((mObj, idx) => {
+                    const mapaMes = cacheHojasHistorial[`${mObj.mesIndex}_${mObj.tipo}_${generoActual}`];
+                    const datosDelMesRaw = (mapaMes && mapaMes.get(nombreKey)) || {};
+                    const soloTiempos = {};
                     Object.keys(datosDelMesRaw).forEach(p => { soloTiempos[p] = datosDelMesRaw[p].tiempo; });
                     resultadosMeses[idx] = soloTiempos;
                 });
@@ -2231,74 +2204,52 @@
             const tabla = document.getElementById("tablaHistorial");
             tabla.innerHTML = "";
 
-            let anioActual = Math.max(...mesesHistorial.map(m => m.year));
-            let anioAnterior = anioActual - 1;
+            const anioActual = Math.max(...mesesHistorial.map(m => m.year));
+            const anioAnterior = anioActual - 1;
 
-            let thead = document.createElement("thead");
-            let trHead = document.createElement("tr");
-            let thVacio = document.createElement("th");
-            thVacio.textContent = "";
-            trHead.appendChild(thVacio);
-
-            listaPruebas17.forEach(p => {
-                let th = document.createElement("th");
-                th.textContent = p;
-                trHead.appendChild(th);
-            });
+            const thead = document.createElement("thead");
+            const trHead = document.createElement("tr");
+            trHead.appendChild(crearCelda("", { tag: "th" }));
+            listaPruebas17.forEach(p => trHead.appendChild(crearCelda(p, { tag: "th" })));
             thead.appendChild(trHead);
-            tabla.appendChild(thead);
 
-            let tbody = document.createElement("tbody");
-            let trMMP = document.createElement("tr");
+            const tbody = document.createElement("tbody");
+
+            const trMMP = document.createElement("tr");
             trMMP.className = "mmp-row";
-            let tdMMPLabel = document.createElement("td");
-            tdMMPLabel.textContent = String(anioAnterior);
-            trMMP.appendChild(tdMMPLabel);
+            trMMP.appendChild(crearCelda(String(anioAnterior)));
 
-            let datosPrevNadador = nadadoresPrevMap.get(normalizarNombre(nombreNadador));
-            let mmpMap = {};
+            const datosPrevNadador = nadadoresPrevMap.get(normalizarNombre(nombreNadador));
+            const mmpMap = {};
             if (datosPrevNadador && datosPrevNadador.pruebas) {
                 datosPrevNadador.pruebas.forEach(p => {
-                    let sNuevo = tiempoASegundos(p.tiempo);
-                    let sActual = tiempoASegundos(mmpMap[p.prueba]);
+                    const sNuevo = tiempoASegundos(p.tiempo);
+                    const sActual = tiempoASegundos(mmpMap[p.prueba]);
                     if (sNuevo !== null && (sActual === null || sNuevo < sActual)) {
                         mmpMap[p.prueba] = p.tiempo;
                     }
                 });
             }
-
-            listaPruebas17.forEach(p => {
-                let td = document.createElement("td");
-                td.textContent = mmpMap[p] || "";
-                trMMP.appendChild(td);
-            });
+            listaPruebas17.forEach(p => trMMP.appendChild(crearCelda(mmpMap[p] || "")));
             tbody.appendChild(trMMP);
 
             mesesHistorial.forEach((mObj, idx) => {
-                let trMes = document.createElement("tr");
+                const trMes = document.createElement("tr");
                 trMes.className = (idx % 2 === 0) ? "month-row-even" : "month-row-odd";
-                let tdLabel = document.createElement("td");
-                tdLabel.className = "month-label";
-                tdLabel.textContent = mObj.label;
-                trMes.appendChild(tdLabel);
-
-                let tiemposMes = resultadosMeses[idx] || {};
-                listaPruebas17.forEach(p => {
-                    let td = document.createElement("td");
-                    td.textContent = tiemposMes[p] || "";
-                    trMes.appendChild(td);
-                });
+                trMes.appendChild(crearCelda(mObj.label, { className: "month-label" }));
+                const tiemposMes = resultadosMeses[idx] || {};
+                listaPruebas17.forEach(p => trMes.appendChild(crearCelda(tiemposMes[p] || "")));
                 tbody.appendChild(trMes);
             });
 
-            let mmpActualMap = {};
+            const mmpActualMap = {};
             mesesHistorial.forEach((mObj, idx) => {
                 if (mObj.year === anioActual) {
-                    let tiemposMes = resultadosMeses[idx] || {};
+                    const tiemposMes = resultadosMeses[idx] || {};
                     listaPruebas17.forEach(p => {
-                        let t = tiemposMes[p];
-                        let sNuevo = tiempoASegundos(t);
-                        let sActual = tiempoASegundos(mmpActualMap[p]);
+                        const t = tiemposMes[p];
+                        const sNuevo = tiempoASegundos(t);
+                        const sActual = tiempoASegundos(mmpActualMap[p]);
                         if (sNuevo !== null && (sActual === null || sNuevo < sActual)) {
                             mmpActualMap[p] = t;
                         }
@@ -2306,60 +2257,50 @@
                 }
             });
 
-            let trMMPActual = document.createElement("tr");
+            const trMMPActual = document.createElement("tr");
             trMMPActual.className = "mmp-row";
-            let tdMMPActualLabel = document.createElement("td");
-            tdMMPActualLabel.textContent = String(anioActual);
-            trMMPActual.appendChild(tdMMPActualLabel);
-
-            listaPruebas17.forEach(p => {
-                let td = document.createElement("td");
-                td.textContent = mmpActualMap[p] || "";
-                trMMPActual.appendChild(td);
-            });
+            trMMPActual.appendChild(crearCelda(String(anioActual)));
+            listaPruebas17.forEach(p => trMMPActual.appendChild(crearCelda(mmpActualMap[p] || "")));
             tbody.appendChild(trMMPActual);
 
-            let trSumSec = document.createElement("tr");
+            const trSumSec = document.createElement("tr");
             trSumSec.className = "month-row-even";
-            let tdSumSecLabel = document.createElement("td");
-            tdSumSecLabel.textContent = "Mejora (seg)";
-            trSumSec.appendChild(tdSumSecLabel);
-
+            trSumSec.appendChild(crearCelda("Mejora (seg)"));
             listaPruebas17.forEach(p => {
-                let td = document.createElement("td");
-                let sAnterior = tiempoASegundos(mmpMap[p]);
-                let sActual = tiempoASegundos(mmpActualMap[p]);
+                const sAnterior = tiempoASegundos(mmpMap[p]);
+                const sActual = tiempoASegundos(mmpActualMap[p]);
+                let txt = "", cls = "";
                 if (sAnterior !== null && sActual !== null && sAnterior > 0) {
-                    let diff = sActual - sAnterior;
-                    td.textContent = `${diff > 0 ? "+" : ""}${diff.toFixed(2)} seg`;
-                    if (diff < 0) td.className = "mejora-positiva";
-                    else if (diff > 0) td.className = "mejora-negativa";
-                } else td.textContent = "";
-                trSumSec.appendChild(td);
+                    const diff = sActual - sAnterior;
+                    txt = `${diff > 0 ? "+" : ""}${diff.toFixed(2)} seg`;
+                    if (diff < 0) cls = "mejora-positiva";
+                    else if (diff > 0) cls = "mejora-negativa";
+                }
+                trSumSec.appendChild(crearCelda(txt, { className: cls }));
             });
             tbody.appendChild(trSumSec);
 
-            let trSumPct = document.createElement("tr");
+            const trSumPct = document.createElement("tr");
             trSumPct.className = "month-row-odd";
-            let tdSumPctLabel = document.createElement("td");
-            tdSumPctLabel.textContent = "Mejora (%)";
-            trSumPct.appendChild(tdSumPctLabel);
-
+            trSumPct.appendChild(crearCelda("Mejora (%)"));
             listaPruebas17.forEach(p => {
-                let td = document.createElement("td");
-                let sAnterior = tiempoASegundos(mmpMap[p]);
-                let sActual = tiempoASegundos(mmpActualMap[p]);
+                const sAnterior = tiempoASegundos(mmpMap[p]);
+                const sActual = tiempoASegundos(mmpActualMap[p]);
+                let txt = "", cls = "";
                 if (sAnterior !== null && sActual !== null && sAnterior > 0) {
-                    let pct = ((sAnterior - sActual) / sAnterior) * 100;
-                    td.textContent = `${pct > 0 ? "+" : ""}${pct.toFixed(2)} %`;
-                    if (pct > 0) td.className = "mejora-positiva";
-                    else if (pct < 0) td.className = "mejora-negativa";
-                } else td.textContent = "";
-                trSumPct.appendChild(td);
+                    const pct = ((sAnterior - sActual) / sAnterior) * 100;
+                    txt = `${pct > 0 ? "+" : ""}${pct.toFixed(2)} %`;
+                    if (pct > 0) cls = "mejora-positiva";
+                    else if (pct < 0) cls = "mejora-negativa";
+                }
+                trSumPct.appendChild(crearCelda(txt, { className: cls }));
             });
             tbody.appendChild(trSumPct);
 
-            tabla.appendChild(tbody);
+            const frag = document.createDocumentFragment();
+            frag.appendChild(thead);
+            frag.appendChild(tbody);
+            tabla.appendChild(frag);
             document.getElementById("panelHistorial").style.display = "block";
 
             ultimosMesesCache = mesesHistorial;
@@ -2369,18 +2310,18 @@
         }
 
         // =====================================================================================
-        // PROGRESIÓN DE TIEMPOS
+        // PROGRESIÓN DE TIEMPOS (render diferido si el panel está cerrado)
         // =====================================================================================
         function inicializarPanelProgresion(nombreNadador, mesesHistorial, resultadosMeses) {
             const select = document.getElementById("selectPruebaProgresion");
             select.innerHTML = "";
-            let datosNadador = nadadoresMap.get(normalizarNombre(nombreNadador));
-            let setPruebas = new Set();
+            const datosNadador = nadadoresMap.get(normalizarNombre(nombreNadador));
+            const setPruebas = new Set();
             Object.values(resultadosMeses).forEach(tiemposMes => {
                 Object.keys(tiemposMes).forEach(p => setPruebas.add(p));
             });
 
-            let pruebasDisponibles = [];
+            const pruebasDisponibles = [];
             if (datosNadador && datosNadador.pruebas) {
                 datosNadador.pruebas.forEach(p => {
                     if (setPruebas.has(p.prueba)) {
@@ -2392,32 +2333,42 @@
             setPruebas.forEach(p => pruebasDisponibles.push(p));
             if (pruebasDisponibles.length === 0) listaPruebas17.forEach(p => pruebasDisponibles.push(p));
 
+            const frag = document.createDocumentFragment();
             pruebasDisponibles.forEach(p => {
-                let opt = document.createElement("option");
+                const opt = document.createElement("option");
                 opt.value = p;
                 opt.textContent = p;
-                select.appendChild(opt);
+                frag.appendChild(opt);
             });
+            select.appendChild(frag);
 
-            let mejorPrueba = (datosNadador && datosNadador.pruebas && datosNadador.pruebas.length > 0) ? datosNadador.pruebas[0].prueba : pruebasDisponibles[0];
-            if (mejorPrueba && Array.from(select.options).some(opt => opt.value === mejorPrueba)) select.value = mejorPrueba;
+            const mejorPrueba = (datosNadador && datosNadador.pruebas && datosNadador.pruebas.length > 0)
+                ? datosNadador.pruebas[0].prueba : pruebasDisponibles[0];
+            if (mejorPrueba && Array.from(select.options).some(opt => opt.value === mejorPrueba)) {
+                select.value = mejorPrueba;
+            }
 
-            document.getElementById("panelProgresion").style.display = "block";
-            actualizarGraficoProgresion();
+            const panel = document.getElementById("panelProgresion");
+            panel.style.display = "block";
+            progresionDirty = true;
+            if (panel.classList.contains("open")) {
+                progresionDirty = false;
+                actualizarGraficoProgresion();
+            }
         }
 
         function actualizarGraficoProgresion() {
-            if (!ultimosMesesCache || !ultimosResultadosCache) return;
+            if (!ultimosMesesCache || !ultimosResultadosCache || typeof Chart === "undefined") return;
             const select = document.getElementById("selectPruebaProgresion");
             const pruebaSeleccionada = select.value;
             if (!pruebaSeleccionada) return;
 
-            let labels = [], dataValues = [], rawTimeStrings = [];
+            const labels = [], dataValues = [], rawTimeStrings = [];
             ultimosMesesCache.forEach((mObj, idx) => {
-                let tiemposMes = ultimosResultadosCache[idx] || {};
-                let tiempoStr = tiemposMes[pruebaSeleccionada];
+                const tiemposMes = ultimosResultadosCache[idx] || {};
+                const tiempoStr = tiemposMes[pruebaSeleccionada];
                 if (tiempoStr) {
-                    let segs = tiempoASegundos(tiempoStr);
+                    const segs = tiempoASegundos(tiempoStr);
                     if (segs !== null && segs > 0) {
                         labels.push(mObj.label);
                         dataValues.push(segs);
@@ -2426,11 +2377,11 @@
                 }
             });
 
-            const ctx = document.getElementById('progressionChart').getContext('2d');
+            const ctx = document.getElementById("progressionChart").getContext("2d");
             if (progressionChartInstance) progressionChartInstance.destroy();
 
             const adaptiveBestMarkPlugin = {
-                id: 'adaptiveBestMark',
+                id: "adaptiveBestMark",
                 afterDatasetDraw(chart) {
                     const { ctx, chartArea, scales: { x, y } } = chart;
                     const dataset = chart.data.datasets[0];
@@ -2446,35 +2397,36 @@
                     const labelText = `★MM: ${rawTimeStrings[bestIdx] || segundosATiempo(bestVal)}`;
 
                     ctx.save();
-                    ctx.font = 'bold 11px Arial';
-                    let totalBoxWidth = ctx.measureText(labelText).width + 12;
-                    let boxH = 22, boxY = yPos - 32 < chartArea.top ? yPos + 10 : yPos - 32;
-                    let boxX = xPos > (chartArea.left + chartArea.right) / 2 ? xPos - totalBoxWidth - 8 : xPos + 8;
+                    ctx.font = "bold 11px Arial";
+                    const totalBoxWidth = ctx.measureText(labelText).width + 12;
+                    const boxH = 22;
+                    const boxY = yPos - 32 < chartArea.top ? yPos + 10 : yPos - 32;
+                    const boxX = xPos > (chartArea.left + chartArea.right) / 2 ? xPos - totalBoxWidth - 8 : xPos + 8;
 
-                    ctx.fillStyle = '#051933';
+                    ctx.fillStyle = "#051933";
                     if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(boxX, boxY, totalBoxWidth, boxH, 4); ctx.fill(); }
                     else ctx.fillRect(boxX, boxY, totalBoxWidth, boxH);
 
-                    ctx.fillStyle = '#ffffff';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = "#ffffff";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
                     ctx.fillText(labelText, boxX + totalBoxWidth / 2, boxY + boxH / 2);
                     ctx.restore();
                 }
             };
 
             progressionChartInstance = new Chart(ctx, {
-                type: 'line',
+                type: "line",
                 data: {
-                    labels: labels,
+                    labels,
                     datasets: [{
                         label: `Progreso - ${pruebaSeleccionada}`,
                         data: dataValues,
-                        borderColor: '#051933',
-                        backgroundColor: 'rgba(5, 25, 51, 0.1)',
+                        borderColor: "#051933",
+                        backgroundColor: "rgba(5, 25, 51, 0.1)",
                         borderWidth: 3,
                         pointRadius: 5,
-                        pointBackgroundColor: '#051933',
+                        pointBackgroundColor: "#051933",
                         tension: 0.3,
                         fill: false
                     }]
@@ -2484,8 +2436,8 @@
                     maintainAspectRatio: false,
                     layout: { padding: { top: 28, right: 15, left: 10, bottom: 5 } },
                     scales: {
-                        y: { reverse: true, title: { display: true, text: 'Tiempo' }, ticks: { callback: v => segundosATiempo(v) } },
-                        x: { title: { display: true, text: 'Periodo (Meses)' } }
+                        y: { reverse: true, title: { display: true, text: "Tiempo" }, ticks: { callback: v => segundosATiempo(v) } },
+                        x: { title: { display: true, text: "Periodo (Meses)" } }
                     },
                     plugins: {
                         legend: { display: false },
@@ -2497,32 +2449,54 @@
         }
 
         // =====================================================================================
-        // PROYECCIÓN A LARGO PLAZO
+        // PROYECCIÓN A LARGO PLAZO (carga diferida al abrir el panel)
         // =====================================================================================
         function inicializarPanelProyeccionLP(nombreNadador) {
             const select = document.getElementById("selectPruebaLP");
             select.innerHTML = "";
-            let datosNadador = nadadoresMap.get(normalizarNombre(nombreNadador));
+            const datosNadador = nadadoresMap.get(normalizarNombre(nombreNadador));
 
-            let mapaMarcas = {};
+            const mapaMarcas = {};
             if (datosNadador && datosNadador.pruebas) {
                 datosNadador.pruebas.forEach(p => { mapaMarcas[p.prueba] = p.tiempo; });
             }
 
+            const frag = document.createDocumentFragment();
             listaPruebas17.forEach(p => {
-                let opt = document.createElement("option");
+                const opt = document.createElement("option");
                 opt.value = p;
                 opt.textContent = mapaMarcas[p] ? `${p} (MM: ${mapaMarcas[p]})` : p;
-                select.appendChild(opt);
+                frag.appendChild(opt);
             });
+            select.appendChild(frag);
 
-            let mejorPrueba = (datosNadador && datosNadador.pruebas && datosNadador.pruebas.length > 0) ? datosNadador.pruebas[0].prueba : "";
+            const mejorPrueba = (datosNadador && datosNadador.pruebas && datosNadador.pruebas.length > 0)
+                ? datosNadador.pruebas[0].prueba : "";
             if (mejorPrueba && Array.from(select.options).some(opt => opt.value === mejorPrueba)) {
                 select.value = mejorPrueba;
             }
 
-            document.getElementById("panelProyeccionLP").style.display = "block";
-            actualizarPanelProyeccionLP();
+            const panel = document.getElementById("panelProyeccionLP");
+            panel.style.display = "block";
+            proyeccionLPDirty = true;
+            if (panel.classList.contains("open")) {
+                proyeccionLPDirty = false;
+                actualizarPanelProyeccionLP();
+            }
+        }
+
+        function obtenerRankingAnualCacheado(anio, genero, sheetId) {
+            const key = `${anio}_${genero}`;
+            if (cacheRankingsAnuales[key]) return Promise.resolve(cacheRankingsAnuales[key]);
+            if (promesasRankingAnual[key]) return promesasRankingAnual[key];
+
+            const promesa = fetchRankingAnualSheet(sheetId).then((mapa) => {
+                delete promesasRankingAnual[key];
+                cacheRankingsAnuales[key] = mapa;
+                return mapa;
+            });
+            promesasRankingAnual[key] = promesa;
+            return promesa;
         }
 
         async function actualizarPanelProyeccionLP() {
@@ -2532,42 +2506,33 @@
             if (!pruebaSel) return;
 
             const miToken = tokenSeleccionActual;
-
-            let pruebaObj = nadador.pruebas.find(p => p.prueba === pruebaSel);
-            let tiempoTxt = pruebaObj ? pruebaObj.tiempo : "-";
-            let pwaTxt = pruebaObj ? pruebaObj.puntosWA : 0;
+            const pruebaObj = nadador.pruebas.find(p => p.prueba === pruebaSel);
+            const tiempoTxt = pruebaObj ? pruebaObj.tiempo : "-";
+            const pwaTxt = pruebaObj ? pruebaObj.puntosWA : 0;
 
             document.getElementById("infoTiempoPwaLP").value = `Calculando proyecciones plurianuales para ${pruebaSel}...`;
             document.getElementById("legendLabelReal").textContent = `Mejor Marca (${pruebaSel})`;
             document.getElementById("legendLabelProy").textContent = `Marca Proyectada (${pruebaSel})`;
 
-            let edadActual = parseInt(String(nadador.edad).replace(/\D/g, ""), 10) || 15;
-            let anioActual = anioBaseConfig || new Date().getFullYear();
-            let anioInicio = edadActual < 16 ? anioActual - (edadActual - 10) : anioActual - 5;
+            const edadActual = parseInt(String(nadador.edad).replace(/\D/g, ""), 10) || 15;
+            const anioActual = anioBaseConfig || new Date().getFullYear();
+            const anioInicio = edadActual < 16 ? anioActual - (edadActual - 10) : anioActual - 5;
 
-            let anios = [];
+            const anios = [];
             for (let i = 0; i < 11; i++) anios.push(anioInicio + i);
-            let edadesCol = anios.map(y => edadActual + (y - anioActual));
+            const edadesCol = anios.map(y => edadActual + (y - anioActual));
 
-            let keyNadadorNorm = normalizarNombre(nadador.nombre);
-            let resultadosAnuales = await conConcurrenciaLimitada(anios, 4, async (anio) => {
+            const keyNadadorNorm = normalizarNombre(nadador.nombre);
+            const resultadosAnuales = await conConcurrenciaLimitada(anios, 6, async (anio) => {
                 let marcaStr = "-";
                 let segs = null;
-
-                if (mapaRankingAnual[anio]) {
-                    let sheetId = mapaRankingAnual[anio][generoActual];
-                    if (sheetId) {
-                        let dataAnual = cacheRankingsAnuales[`${anio}_${generoActual}`];
-                        if (!dataAnual) {
-                            dataAnual = await fetchRankingAnualSheet(sheetId);
-                            cacheRankingsAnuales[`${anio}_${generoActual}`] = dataAnual;
-                        }
-
-                        let keyBusqueda = `${keyNadadorNorm}_${pruebaSel.toUpperCase()}`;
-                        if (dataAnual && dataAnual.has(keyBusqueda)) {
-                            marcaStr = dataAnual.get(keyBusqueda);
-                            segs = tiempoASegundos(marcaStr);
-                        }
+                if (mapaRankingAnual[anio] && mapaRankingAnual[anio][generoActual]) {
+                    const sheetId = mapaRankingAnual[anio][generoActual];
+                    const dataAnual = await obtenerRankingAnualCacheado(anio, generoActual, sheetId);
+                    const keyBusqueda = `${keyNadadorNorm}_${pruebaSel.toUpperCase()}`;
+                    if (dataAnual && dataAnual.has(keyBusqueda)) {
+                        marcaStr = dataAnual.get(keyBusqueda);
+                        segs = tiempoASegundos(marcaStr);
                     }
                 }
                 return { marcaStr, segs };
@@ -2577,8 +2542,8 @@
                 return;
             }
 
-            let marcasRealesStrs = resultadosAnuales.map(r => r.marcaStr);
-            let marcasRealesSegs = resultadosAnuales.map(r => r.segs);
+            const marcasRealesStrs = resultadosAnuales.map(r => r.marcaStr);
+            const marcasRealesSegs = resultadosAnuales.map(r => r.segs);
 
             document.getElementById("infoTiempoPwaLP").value = `Prueba: ${pruebaSel} | Tiempo: ${tiempoTxt} | Puntos WA: ${pwaTxt}`;
 
@@ -2588,26 +2553,21 @@
             }
             if (baseIdx === -1 && marcasRealesSegs.length > 0) baseIdx = 0;
 
-            let porcentajes = [];
+            const porcentajes = [];
             let ultimoValorConocido = marcasRealesSegs[0] > 0 ? marcasRealesSegs[0] : null;
             for (let i = 0; i < anios.length; i++) {
                 if (i === 0) {
                     porcentajes.push(0);
                 } else if (i <= baseIdx) {
-                    let curr = marcasRealesSegs[i];
+                    const curr = marcasRealesSegs[i];
                     if (curr > 0) {
-                        if (ultimoValorConocido > 0) {
-                            porcentajes.push(((ultimoValorConocido - curr) / ultimoValorConocido) * 100);
-                        } else {
-                            porcentajes.push(0);
-                        }
+                        porcentajes.push(ultimoValorConocido > 0 ? ((ultimoValorConocido - curr) / ultimoValorConocido) * 100 : 0);
                         ultimoValorConocido = curr;
                     } else {
                         porcentajes.push(0);
                     }
                 } else {
-                    let edadActualProyectada = edadesCol[i];
-                    let pctData = cachePorcentajesProyeccion[edadActualProyectada];
+                    const pctData = cachePorcentajesProyeccion[edadesCol[i]];
                     porcentajes.push(pctData ? (generoActual === "femenino" ? pctData.femenino : pctData.masculino) : 0);
                 }
             }
@@ -2615,51 +2575,72 @@
             estadoProyeccion = {
                 anios, edadesCol, marcasRealesStrs, marcasRealesSegs, baseIdx, porcentajes, pruebaSel
             };
-
             recalcularYRenderizarProyeccionLP();
         }
 
         function recalcularYRenderizarProyeccionLP(indexAEnfocar) {
-            let { anios, edadesCol, marcasRealesStrs, marcasRealesSegs, baseIdx, porcentajes, pruebaSel } = estadoProyeccion;
-            let proyeccionesSegs = [...marcasRealesSegs];
+            const { anios, edadesCol, marcasRealesStrs, marcasRealesSegs, baseIdx, porcentajes, pruebaSel } = estadoProyeccion;
+            const proyeccionesSegs = [...marcasRealesSegs];
 
             for (let i = baseIdx + 1; i < anios.length; i++) {
-                let valPrev = proyeccionesSegs[i - 1];
+                const valPrev = proyeccionesSegs[i - 1];
                 if (valPrev !== null && valPrev > 0) {
                     proyeccionesSegs[i] = valPrev * (1 - (porcentajes[i] / 100));
                 }
             }
 
             const tabla = document.getElementById("tablaProyeccionLP");
-            let htmlRowAnio = `<tr><th>Año</th>` + anios.map(y => `<th>${y}</th>`).join("") + `</tr>`;
-            let htmlRowEdad = `<tr><td><b>Edad</b></td>` + edadesCol.map(e => `<td>${e}</td>`).join("") + `</tr>`;
-            let htmlRowMarca = `<tr><td><b>Mejor Marca</b></td>` + marcasRealesStrs.map(m => `<td><b>${m !== "-" ? escapeHtml(m) : "-"}</b></td>`).join("") + `</tr>`;
-            let htmlRowProy = `<tr><td><b>Proyección</b></td>` + proyeccionesSegs.map((s, idx) => `<td>${idx > baseIdx ? segundosATiempo(s) : "-"}</td>`).join("") + `</tr>`;
+            tabla.innerHTML = "";
+            const tbody = document.createElement("tbody");
 
-            let htmlRowPct = `<tr><td><b>% de Mejora</b></td>`;
+            const trAnio = document.createElement("tr");
+            trAnio.appendChild(crearCelda("Año", { tag: "th" }));
+            anios.forEach(y => trAnio.appendChild(crearCelda(String(y), { tag: "th" })));
+            tbody.appendChild(trAnio);
+
+            const trEdad = document.createElement("tr");
+            trEdad.appendChild(crearCelda("Edad", { bold: true }));
+            edadesCol.forEach(e => trEdad.appendChild(crearCelda(String(e))));
+            tbody.appendChild(trEdad);
+
+            const trMarca = document.createElement("tr");
+            trMarca.appendChild(crearCelda("Mejor Marca", { bold: true }));
+            marcasRealesStrs.forEach(m => trMarca.appendChild(crearCelda(m !== "-" ? m : "-", { bold: true })));
+            tbody.appendChild(trMarca);
+
+            const trProy = document.createElement("tr");
+            trProy.appendChild(crearCelda("Proyección", { bold: true }));
+            proyeccionesSegs.forEach((s, idx) => trProy.appendChild(crearCelda(idx > baseIdx ? segundosATiempo(s) : "-")));
+            tbody.appendChild(trProy);
+
+            const trPct = document.createElement("tr");
+            trPct.appendChild(crearCelda("% de Mejora", { bold: true }));
             for (let i = 0; i < anios.length; i++) {
                 if (i === 0) {
-                    htmlRowPct += `<td>-</td>`;
+                    trPct.appendChild(crearCelda("-"));
                 } else if (i <= baseIdx) {
-                    htmlRowPct += `<td>${porcentajes[i].toFixed(2)}%</td>`;
+                    trPct.appendChild(crearCelda(`${porcentajes[i].toFixed(2)}%`));
                 } else {
-                    htmlRowPct += `<td>
-                        <input type="number"
-                               value="${porcentajes[i].toFixed(2)}"
-                               step="0.01"
-                               data-idx="${i}"
-                               style="width: 55px; text-align: center; border: 1px solid #dcdcdc; border-radius: 4px; padding: 4px; font-size: 11px; font-weight: bold; color: #3b65c2;"
-                               onchange="actualizarPorcentajeProyeccion(${i}, this.value)">
-                        %
-                    </td>`;
+                    const td = document.createElement("td");
+                    const inp = document.createElement("input");
+                    inp.type = "number";
+                    inp.value = porcentajes[i].toFixed(2);
+                    inp.step = "0.01";
+                    inp.min = "-50";
+                    inp.max = "50";
+                    inp.dataset.idx = String(i);
+                    inp.style.cssText = "width: 55px; text-align: center; border: 1px solid #dcdcdc; border-radius: 4px; padding: 4px; font-size: 11px; font-weight: bold; color: #3b65c2;";
+                    inp.addEventListener("change", () => actualizarPorcentajeProyeccion(i, inp.value));
+                    td.appendChild(inp);
+                    td.appendChild(document.createTextNode(" %"));
+                    trPct.appendChild(td);
                 }
             }
-            htmlRowPct += `</tr>`;
-
-            tabla.innerHTML = htmlRowAnio + htmlRowEdad + htmlRowMarca + htmlRowProy + htmlRowPct;
+            tbody.appendChild(trPct);
+            tabla.appendChild(tbody);
 
             if (typeof indexAEnfocar === "number") {
-                let inputAEnfocar = tabla.querySelector(`input[data-idx="${indexAEnfocar}"]`);
+                const inputAEnfocar = tabla.querySelector(`input[data-idx="${indexAEnfocar}"]`);
                 if (inputAEnfocar) {
                     inputAEnfocar.focus();
                     inputAEnfocar.select();
@@ -2670,56 +2651,52 @@
         }
 
         function actualizarPorcentajeProyeccion(index, nuevoValor) {
-            let val = parseFloat(nuevoValor);
+            const val = parseFloat(nuevoValor);
             if (!isNaN(val)) {
-                estadoProyeccion.porcentajes[index] = val;
+                estadoProyeccion.porcentajes[index] = Math.max(-50, Math.min(50, val));
                 recalcularYRenderizarProyeccionLP(index);
             }
         }
 
         function fetchRankingAnualSheet(sheetId) {
-            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?sheet=SORT&range=A2:E`;
-            return cargarJSONP(url).then((json) => {
-                let mapAnual = new Map();
-                if (!json) {
-                    console.warn(`No se pudo cargar el ranking anual (hoja ${sheetId}).`);
-                    return mapAnual;
-                }
-                if (json.table && json.table.rows) {
-                    let primeraFila = true;
-                    json.table.rows.forEach(row => {
-                        if (row.c && row.c[2] && row.c[2].v && row.c[1] && row.c[1].v) {
-                            if (primeraFila) {
-                                advertirSiEstructuraInesperada(`Ranking anual (hoja ${sheetId})`, row, 5);
-                                primeraFila = false;
-                            }
-                            let nombre = normalizarNombre(row.c[2].v);
-                            let prueba = formatearNombrePrueba(String(row.c[1].v).trim());
-                            let tiempo = limpiarTiempo(row.c[4]);
-                            if (nombre && prueba && tiempo) {
-                                mapAnual.set(`${nombre}_${prueba}`, tiempo);
-                            }
+            const url = construirUrlGViz(sheetId, "SORT", "A2:E");
+            return cargarGViz(url).then((json) => {
+                const mapAnual = new Map();
+                if (!json || !json.table || !json.table.rows) return mapAnual;
+                let primeraFila = true;
+                json.table.rows.forEach(row => {
+                    if (row.c && row.c[2] && row.c[2].v && row.c[1] && row.c[1].v) {
+                        if (primeraFila) {
+                            advertirSiEstructuraInesperada(`Ranking anual (hoja ${sheetId})`, row, 5);
+                            primeraFila = false;
                         }
-                    });
-                }
+                        const nombre = normalizarNombre(row.c[2].v);
+                        const prueba = formatearNombrePrueba(String(row.c[1].v).trim());
+                        const tiempo = limpiarTiempo(row.c[4]);
+                        if (nombre && prueba && tiempo) {
+                            mapAnual.set(`${nombre}_${prueba}`, tiempo);
+                        }
+                    }
+                });
                 return mapAnual;
             });
         }
 
         function renderizarGraficoProyeccionLP(anios, marcasRealesSegs, proyeccionesSegs, pruebaSel) {
+            if (typeof Chart === "undefined") return;
             const ctx = document.getElementById("chartProyeccionLP").getContext("2d");
             if (projectionChartInstance) projectionChartInstance.destroy();
 
             projectionChartInstance = new Chart(ctx, {
-                type: 'line',
+                type: "line",
                 data: {
                     labels: anios,
                     datasets: [
                         {
                             label: `Mejor Marca (${pruebaSel})`,
                             data: marcasRealesSegs,
-                            borderColor: '#051933',
-                            backgroundColor: '#051933',
+                            borderColor: "#051933",
+                            backgroundColor: "#051933",
                             borderWidth: 3,
                             pointRadius: 5,
                             tension: 0.2,
@@ -2729,8 +2706,8 @@
                         {
                             label: `Proyección (${pruebaSel})`,
                             data: proyeccionesSegs,
-                            borderColor: '#3b65c2',
-                            backgroundColor: '#3b65c2',
+                            borderColor: "#3b65c2",
+                            backgroundColor: "#3b65c2",
                             borderWidth: 2,
                             borderDash: [5, 5],
                             pointRadius: 4,
@@ -2746,21 +2723,16 @@
                     scales: {
                         y: {
                             reverse: true,
-                            title: { display: true, text: 'Tiempo (MM:SS.mm)' },
+                            title: { display: true, text: "Tiempo (MM:SS.mm)" },
                             ticks: { callback: v => segundosATiempo(v) }
                         },
-                        x: {
-                            title: { display: true, text: 'Años' }
-                        }
+                        x: { title: { display: true, text: "Años" } }
                     },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: function(context) {
-                                    let val = context.parsed.y;
-                                    return ` ${context.dataset.label}: ${segundosATiempo(val)}`;
-                                }
+                                label: context => ` ${context.dataset.label}: ${segundosATiempo(context.parsed.y)}`
                             }
                         }
                     }
@@ -2769,7 +2741,7 @@
         }
 
         // =====================================================================================
-        // SELECCIÓN DE NADADOR E INICIALIZACIÓN
+        // SELECCIÓN DE NADADOR E INICIALIZACIÓN DE EVENTOS
         // =====================================================================================
         function seleccionarNadador(datosNadador) {
             tokenSeleccionActual++;
@@ -2779,7 +2751,7 @@
 
             document.getElementById("valNadador").textContent = datosNadador.nombre;
 
-            let partesInfo = [];
+            const partesInfo = [];
             if (datosNadador.categoria !== "") partesInfo.push(datosNadador.categoria);
             if (datosNadador.edad !== "") partesInfo.push(datosNadador.edad);
             if (datosNadador.liga !== "") partesInfo.push(datosNadador.liga);
@@ -2789,8 +2761,8 @@
             document.getElementById("panelRendimiento").style.display = "block";
 
             datosNadador.pruebas.sort((a, b) => {
-                let rankA = parseInt(a.ranking, 10) || 999999;
-                let rankB = parseInt(b.ranking, 10) || 999999;
+                const rankA = parseInt(a.ranking, 10) || 999999;
+                const rankB = parseInt(b.ranking, 10) || 999999;
                 return rankA !== rankB ? rankA - rankB : b.puntosWA - a.puntosWA;
             });
 
@@ -2798,51 +2770,135 @@
             tbody.innerHTML = "";
 
             if (datosNadador.pruebas && datosNadador.pruebas.length > 0) {
+                const frag = document.createDocumentFragment();
                 datosNadador.pruebas.forEach(p => {
-                    let tr = document.createElement("tr");
-                    tr.innerHTML = `<td>${escapeHtml(p.prueba)}</td><td>${escapeHtml(p.tiempo)}</td><td>${escapeHtml(p.ranking)}</td><td>${escapeHtml(p.puntosWA)}</td><td>${escapeHtml(p.fechaTorneo)}</td>`;
-                    tbody.appendChild(tr);
+                    const tr = document.createElement("tr");
+                    tr.appendChild(crearCelda(p.prueba));
+                    tr.appendChild(crearCelda(p.tiempo));
+                    tr.appendChild(crearCelda(String(p.ranking)));
+                    tr.appendChild(crearCelda(String(p.puntosWA)));
+                    tr.appendChild(crearCelda(p.fechaTorneo || "-"));
+                    frag.appendChild(tr);
                 });
+                tbody.appendChild(frag);
                 document.getElementById("panelPruebas").style.display = "block";
             } else {
                 document.getElementById("panelPruebas").style.display = "none";
             }
 
-            let edadNum = parseInt(String(datosNadador.edad).replace(/\D/g, ""), 10) || 0;
-            let catUpper = normalizarNombre(datosNadador.categoria || "");
-            let torneoIndexDefault = (catUpper.includes("JUVENIL") || catUpper.includes("JUNIOR") || catUpper.includes("MAYORES") || catUpper.includes("OPEN") || edadNum >= 14) ? 1 : 0;
+            const edadNum = parseInt(String(datosNadador.edad).replace(/\D/g, ""), 10) || 0;
+            const catUpper = normalizarNombre(datosNadador.categoria || "");
+            const torneoIndexDefault = (catUpper.includes("JUVENIL") || catUpper.includes("JUNIOR") || catUpper.includes("MAYORES") || catUpper.includes("OPEN") || edadNum >= 14) ? 1 : 0;
 
             const selectTorneo = document.getElementById("selectTorneoMinimas");
-            if (selectTorneo && selectTorneo.options.length > torneoIndexDefault) selectTorneo.value = torneoIndexDefault;
+            if (selectTorneo && selectTorneo.options.length > torneoIndexDefault) {
+                selectTorneo.value = String(torneoIndexDefault);
+            }
 
             procesarPanelMMIC(datosNadador);
-            updateChart(calcularMaxPuntosPorEstilo(datosNadador.pruebas));
-            document.getElementById("panelVersatilidad").style.display = "block";
+
+            const panelVers = document.getElementById("panelVersatilidad");
+            panelVers.style.display = "block";
+            versatilidadDirty = true;
+            if (panelVers.classList.contains("open")) {
+                renderizarVersatilidadSiAplica();
+            }
+
             cargarHistorial12MesesNadador(datosNadador.nombre);
         }
 
-        document.addEventListener("click", function(e) {
+        // Registro limpio de eventos (sin handlers inline en el HTML)
+        document.getElementById("btnFemenino").addEventListener("click", () => cambiarGenero("femenino"));
+        document.getElementById("btnMasculino").addEventListener("click", () => cambiarGenero("masculino"));
+        document.getElementById("selectTorneoMinimas").addEventListener("change", () => {
+            if (nadadorActualCache) procesarPanelMMIC(nadadorActualCache);
+        });
+        document.getElementById("selectPruebaProgresion").addEventListener("change", () => actualizarGraficoProgresion());
+        document.getElementById("selectPruebaLP").addEventListener("change", () => actualizarPanelProyeccionLP());
+
+        document.getElementById("headerPruebas").addEventListener("click", () => togglePanel("panelPruebas", "toggleIcon"));
+        document.getElementById("headerMMIC").addEventListener("click", () => togglePanel("panelMMIC", "toggleIconMMIC"));
+        document.getElementById("headerHistorial").addEventListener("click", () => togglePanel("panelHistorial", "toggleIconHistorial"));
+        document.getElementById("headerVersatilidad").addEventListener("click", () => {
+            togglePanel("panelVersatilidad", "toggleIconVersatilidad", () => renderizarVersatilidadSiAplica());
+        });
+        document.getElementById("headerProgresion").addEventListener("click", () => {
+            togglePanel("panelProgresion", "toggleIconProgresion", () => {
+                if (progresionDirty) {
+                    progresionDirty = false;
+                    actualizarGraficoProgresion();
+                } else if (progressionChartInstance) {
+                    setTimeout(() => progressionChartInstance.resize(), 50);
+                }
+            });
+        });
+        document.getElementById("headerProyeccionLP").addEventListener("click", () => {
+            togglePanel("panelProyeccionLP", "toggleIconProyeccionLP", () => {
+                if (proyeccionLPDirty) {
+                    proyeccionLPDirty = false;
+                    actualizarPanelProyeccionLP();
+                } else if (projectionChartInstance) {
+                    setTimeout(() => projectionChartInstance.resize(), 50);
+                }
+            });
+        });
+
+        input.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (input.disabled) return;
+            mostrarLista(input.value.trim());
+        });
+
+        input.addEventListener("keydown", (e) => {
+            if (listaSugerencias.style.display !== "block" || sugerenciasVisibles.length === 0) return;
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                indiceSugerenciaActiva = (indiceSugerenciaActiva + 1) % sugerenciasVisibles.length;
+                actualizarResaltadoSugerencia();
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                indiceSugerenciaActiva = (indiceSugerenciaActiva - 1 + sugerenciasVisibles.length) % sugerenciasVisibles.length;
+                actualizarResaltadoSugerencia();
+            } else if (e.key === "Enter") {
+                e.preventDefault();
+                const elegido = indiceSugerenciaActiva >= 0 ? sugerenciasVisibles[indiceSugerenciaActiva] : sugerenciasVisibles[0];
+                if (elegido) seleccionarNadador(elegido);
+            } else if (e.key === "Escape") {
+                listaSugerencias.style.display = "none";
+                inputWrapper.classList.remove("open");
+            }
+        });
+
+        let debounceBusquedaTimeoutId = null;
+        input.addEventListener("input", () => {
+            const valor = input.value.trim();
+            ocultarPaneles();
+            clearTimeout(debounceBusquedaTimeoutId);
+            debounceBusquedaTimeoutId = setTimeout(() => mostrarLista(valor), 150);
+        });
+
+        document.addEventListener("click", (e) => {
             if (e.target !== input && e.target !== listaSugerencias && !listaSugerencias.contains(e.target)) {
                 listaSugerencias.style.display = "none";
                 inputWrapper.classList.remove("open");
             }
         });
 
-        window.onload = async function() {
+        window.addEventListener("load", async () => {
             const footerAnio = document.getElementById("anioFooter");
             if (footerAnio) footerAnio.textContent = String(new Date().getFullYear());
 
-            const inputElement = document.getElementById("buscadorNadador");
-            inputElement.disabled = true;
-            inputElement.placeholder = "Cargando configuración...";
+            input.disabled = true;
+            input.placeholder = "Cargando configuración...";
 
             await cargarConfiguracion();
 
-            inputElement.placeholder = "Cargando datos...";
+            input.placeholder = "Cargando datos...";
             cargarPorcentajesProyeccion();
             cargarIndiceMinimas();
             cargarDatos("femenino");
-        };
+        });
+    })();
     </script>
 </body>
 </html>
